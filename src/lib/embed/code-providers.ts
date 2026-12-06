@@ -22,8 +22,13 @@ export type CodeEmbed = {
   source: string
   /** Link to the repository or the user's gists. */
   sourceUrl: string
-  /** File path for GitHub, the description (or first file) for Gist. */
+  /**
+   * File path for GitHub. For Gist, the file name when a single file is
+   * shown, otherwise the description (or the number of files).
+   */
   title: string
+  /** Gist description, when it adds something beyond the title. */
+  description?: string
   /** Branch, tag or (shortened) commit of a GitHub file. */
   ref?: string
   /** Human-readable line range, e.g. `1〜3行目`. */
@@ -225,15 +230,28 @@ const toGistEmbed = (
   const textSnippets = snippets.filter((snippet) => snippet != null)
   const [first] = textSnippets
   if (!first) return undefined
+  const single = textSnippets.length === 1
+  const title = single
+    ? first.filename
+    : description || `${textSnippets.length} ファイル`
   return {
     provider: "Gist",
     url: url.href,
     source: gist.user,
     sourceUrl: `https://gist.github.com/${gist.user}`,
-    title: description || first.filename,
+    title,
+    description: describesMoreThan(description, title),
     fileCount: textSnippets.length,
     snippets: textSnippets,
   }
+}
+
+/** Drops a description that only repeats the title (e.g. `hoge` for `hoge.md`). */
+const describesMoreThan = (description: string, title: string) => {
+  const stem = title.replace(/\.[^.]+$/, "")
+  return description && description !== title && description !== stem
+    ? description
+    : undefined
 }
 
 export const fetchGistEmbed = async (

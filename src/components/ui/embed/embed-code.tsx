@@ -3,6 +3,7 @@ import { type Component, Show } from "solid-js"
 
 import { cn } from "@/lib/utils"
 import IconExternalLink from "~icons/lucide/external-link"
+import IconFileCode from "~icons/lucide/file-code"
 import IconFiles from "~icons/lucide/files"
 import IconGitBranch from "~icons/lucide/git-branch"
 import IconGitCommit from "~icons/lucide/git-commit-horizontal"
@@ -15,8 +16,10 @@ export type EmbedCodeProps = {
   /** `owner/repo` for GitHub, the user for Gist. */
   source: string
   sourceUrl: string
-  /** File path for GitHub, description (or first file) for Gist. */
+  /** File path for GitHub; file name (single file) or description for Gist. */
   title: string
+  /** Gist description, when it adds something beyond the title. */
+  description?: string
   ref?: string
   lines?: string
   fileCount?: number | string
@@ -32,6 +35,9 @@ const isCommit = (ref: string) => /^[\da-f]{7}$/i.test(ref)
  * highlighting and line numbers match the rest of the site) below.
  */
 export const EmbedCode: Component<EmbedCodeProps> = (props) => {
+  const fileCount = () => Number(props.fileCount ?? 1)
+  // A GitHub file, or a gist showing a single file: the title is a file name.
+  const isFile = () => props.provider === "GitHub" || fileCount() === 1
   const linkLabel = () =>
     props.provider === "Gist" ? "Gist で開く" : "GitHub で開く"
 
@@ -40,12 +46,7 @@ export const EmbedCode: Component<EmbedCodeProps> = (props) => {
       <figcaption class="bg-muted/50 flex flex-row items-center gap-3 border-b px-4 py-3">
         <IconGitHub class="size-6 shrink-0" aria-hidden="true" />
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div class="flex min-w-0 flex-row items-baseline gap-1 text-sm">
-            <Show when={props.provider === "Gist"}>
-              <span class="text-muted-foreground shrink-0 rounded-full border px-1.5 text-xs leading-5">
-                Gist
-              </span>
-            </Show>
+          <div class="flex min-w-0 flex-row items-baseline gap-1 text-sm leading-5">
             <a
               class="shrink-0 font-semibold hover:underline"
               href={props.sourceUrl}
@@ -54,23 +55,26 @@ export const EmbedCode: Component<EmbedCodeProps> = (props) => {
             </a>
             <span class="text-muted-foreground shrink-0">/</span>
             <a
-              class={cn(
-                "truncate hover:underline",
-                props.provider === "GitHub" && "font-mono"
-              )}
+              class={cn("truncate hover:underline", isFile() && "font-mono")}
               href={props.url}
               title={props.title}
             >
               {props.title}
             </a>
           </div>
-          <div class="text-muted-foreground flex flex-row flex-wrap items-center gap-x-3 text-xs">
+          <div class="text-muted-foreground flex min-w-0 flex-row items-center gap-x-3 text-xs leading-5 [&>*]:inline-flex [&>*]:shrink-0 [&>*]:items-center [&>*]:gap-1">
+            <Show when={props.provider === "Gist"}>
+              <span>
+                <IconFileCode class="size-3.5" aria-hidden="true" />
+                Gist
+              </span>
+            </Show>
             <Show when={props.lines}>
               <span>{props.lines}</span>
             </Show>
             <Show when={props.ref}>
               {(ref) => (
-                <span class="inline-flex items-center gap-1">
+                <span>
                   {isCommit(ref()) ? (
                     <IconGitCommit class="size-3.5" aria-label="コミット" />
                   ) : (
@@ -80,11 +84,14 @@ export const EmbedCode: Component<EmbedCodeProps> = (props) => {
                 </span>
               )}
             </Show>
-            <Show when={props.provider === "Gist" && props.fileCount}>
-              <span class="inline-flex items-center gap-1">
+            <Show when={fileCount() > 1}>
+              <span>
                 <IconFiles class="size-3.5" aria-hidden="true" />
-                {props.fileCount} ファイル
+                {fileCount()} ファイル
               </span>
+            </Show>
+            <Show when={props.description}>
+              <span class="min-w-0 shrink! truncate">{props.description}</span>
             </Show>
           </div>
         </div>

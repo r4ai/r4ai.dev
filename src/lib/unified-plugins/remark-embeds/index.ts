@@ -104,8 +104,8 @@ const codeNode = (embed: CodeEmbed): EmbedNode => ({
     type: "code",
     lang: snippet.lang,
     meta: [
-      // A GitHub file's path is already in the embed header.
-      embed.provider === "Gist" ? `title=${quote(snippet.filename)}` : "",
+      // With a single file, its name is already the embed's title.
+      embed.snippets.length > 1 ? `title=${quote(snippet.filename)}` : "",
       "showLineNumbers",
       snippet.startLine ? `startLine=${snippet.startLine}` : "",
     ]

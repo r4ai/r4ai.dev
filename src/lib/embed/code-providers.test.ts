@@ -127,6 +127,7 @@ describe("fetchGistEmbed", () => {
       source: "r4ai",
       sourceUrl: "https://gist.github.com/r4ai",
       title: "Demo",
+      description: undefined,
       fileCount: 2,
     })
     expect(embed?.snippets).toEqual([
@@ -139,8 +140,23 @@ describe("fetchGistEmbed", () => {
     const embed = await fetchGistEmbed(new URL(`${base}?file=b.md`), {
       fetcher,
     })
-    expect(embed?.fileCount).toBe(1)
+    // A single file becomes the title; the description adds to it.
+    expect(embed).toMatchObject({
+      title: "b.md",
+      description: "Demo",
+      fileCount: 1,
+    })
     expect(embed?.snippets.map((s) => s.filename)).toEqual(["b.md"])
+  })
+
+  it("drops a description that repeats the file name", async () => {
+    const embed = await fetchGistEmbed(new URL(base), {
+      fetcher: fakeFetch({
+        [`${base}.json`]: { files: ["hoge.md"], description: "hoge" },
+        "https://gist.githubusercontent.com/r4ai/abc123/raw/hoge.md": "# hoge",
+      }),
+    })
+    expect(embed).toMatchObject({ title: "hoge.md", description: undefined })
   })
 
   it("ignores non-gist URLs", async () => {
