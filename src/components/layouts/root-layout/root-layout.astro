@@ -6,6 +6,7 @@ import type { HTMLAttributes } from "astro/types"
 import { Footer, Header } from "@/components/layouts"
 import { Toaster } from "@/components/ui/toaster"
 import initColorSchemeScript from "@/features/color-scheme/scripts/init-color-scheme?transform"
+import initViewTransitionScript from "@/features/view-transition/scripts/init-view-transition?transform"
 import { cn, getLanguageFromLocale, type PartiallyPartial } from "@/lib/utils"
 
 import { SEO, type SEOProps } from "./seo"
@@ -29,6 +30,36 @@ const {
   twitter,
   class: className,
 } = Astro.props
+
+/**
+ * Prerender same-site pages on hover / pointerdown so the next page (and its
+ * view transition) is ready the moment a link is clicked.
+ * https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API
+ */
+const speculationRules = {
+  prerender: [
+    {
+      where: {
+        and: [
+          { href_matches: "/*" },
+          {
+            not: {
+              href_matches: [
+                "/rss.xml",
+                "/*.png",
+                "/*.mdx",
+                "/*/raw",
+                "/pagefind/*",
+              ],
+            },
+          },
+          { not: { selector_matches: "[rel~=nofollow]" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+}
 ---
 
 <html
@@ -37,6 +68,22 @@ const {
   class="h-full"
 >
   <head prefix="og: https://ogp.me/ns#">
+    <!--
+      Opt in to cross-document view transitions inline, ahead of any script.
+      When this rule only lives in the external stylesheet, Chromium often
+      decides on the opt-in before it has been applied and aborts the
+      transition ("ViewTransition opt-in disabled").
+    -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: none;
+        }
+      }
+    </style>
     <SEO
       {title}
       {titleSuffix}
@@ -49,6 +96,17 @@ const {
       {url}
     />
     <script is:inline set:html={initColorSchemeScript} data-cfasync="false" />
+    <script
+      is:inline
+      set:html={initViewTransitionScript}
+      data-cfasync="false"
+    />
+    <script
+      type="speculationrules"
+      is:inline
+      set:html={JSON.stringify(speculationRules)}
+    />
+    <slot name="head" />
   </head>
   <body class="bg-background text-foreground flex min-h-full flex-col">
     <Header />

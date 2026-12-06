@@ -1,1 +1,1 @@
-export { PostList, type PostListItem, type PostListProps } from "./post-list"
+export { PostList, type PostListProps } from "./post-list"

@@ -34,6 +34,8 @@ const { Content, headings } = await render(entry)
   og={{ type: "article" }}
   pagefindBody={!entry.data.internal}
 >
+  <!-- Wait for the post header before the view transition captures the page -->
+  <link slot="head" rel="expect" href="#post-header" blocking="render" />
   <div class="my-12 grid w-full gap-20" data-margin="true">
     <PostHeader
       slug={entry.id}

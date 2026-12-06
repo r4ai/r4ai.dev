@@ -1,10 +1,16 @@
 import { format } from "@formkit/tempo"
 import { type Component, For } from "solid-js"
 
-import { cn } from "@/lib/utils"
+import {
+  cn,
+  postIconTransitionName,
+  postTitleTransitionName,
+} from "@/lib/utils"
 
 export type PostCardProps = {
   title: string
+  /** Used to morph the icon and title into the post page via View Transitions */
+  slug?: string
   tags: string[]
   href: string
   icon: string
@@ -18,11 +24,15 @@ export const PostCard: Component<PostCardProps> = (props) => {
   return (
     <a
       href={props.href}
+      data-view-transition-href={props.slug ? props.href : undefined}
       class="hover:bg-muted dark:hover:bg-muted/60 flex flex-row gap-4 rounded-xl border p-4 font-mono transition"
     >
       <div class="">
         <svg
           class="size-12"
+          data-view-transition-name={
+            props.slug ? postIconTransitionName(props.slug) : undefined
+          }
           viewBox="0 0 32 32"
           // eslint-disable-next-line solid/no-innerhtml
           innerHTML={props.icon}
@@ -30,7 +40,10 @@ export const PostCard: Component<PostCardProps> = (props) => {
       </div>
       <div class="flex grow flex-col gap-1">
         <h3
-          class="text-lg font-semibold"
+          class="w-fit text-lg font-semibold"
+          data-view-transition-name={
+            props.slug ? postTitleTransitionName(props.slug) : undefined
+          }
           // eslint-disable-next-line solid/no-innerhtml
           innerHTML={props.title}
         />
