@@ -5,7 +5,7 @@ import { type CollectionEntry, getCollection } from "astro:content"
 
 import { RootLayout } from "@/components/layouts"
 
-import { PostList } from "./_components"
+import { PostCard, PostList } from "./_components"
 
 const DEFAULT_ICON = "memo"
 
@@ -43,6 +43,7 @@ const posts = await Promise.all(
 
 const selectedPosts = posts.sort(byPublishedAtDesc).map((post) => ({
   title: post.props.entry.data.title,
+  slug: post.params.slug,
   tags: post.props.entry.data.tags ?? [],
   icon: post.props.entry.data.svg,
   href: `/posts/${post.params.slug}`,
@@ -50,13 +51,48 @@ const selectedPosts = posts.sort(byPublishedAtDesc).map((post) => ({
   publishedAtText: format(post.props.entry.data.publishedAt, "long"),
   category: post.props.entry.data.category,
 }))
+
+const categories = ["tech", "hobby"] as const satisfies PostCategory[]
+const postsByCategory = Object.fromEntries(
+  categories.map((category) => [
+    category,
+    selectedPosts.filter((post) => post.category === category),
+  ])
+) as Record<PostCategory, typeof selectedPosts>
 ---
 
 <RootLayout title="Posts">
+  <!-- Wait for the post list before the view transition captures the page -->
+  <link slot="head" rel="expect" href="#post-list" blocking="render" />
   <div class="container mx-auto mt-6 mb-12 grid gap-24">
     <section class="flex flex-col items-center gap-8">
       <h2 class="font-times text-4.5xl text-center font-black">Posts</h2>
-      <PostList posts={selectedPosts} client:load />
+      <div id="post-list" class="w-full">
+        <PostList client:load>
+          {categories.map((category) => <div slot={category}>
+            <div
+              class="mx-auto grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3"
+            >
+              {postsByCategory[category].map((post) => (
+                <PostCard
+                  title={post.title}
+                  slug={post.slug}
+                  tags={post.tags}
+                  icon={post.icon}
+                  href={post.href}
+                  alt={post.alt}
+                  publishedAtText={post.publishedAtText}
+                />
+              ))}
+            </div>
+            {postsByCategory[category].length === 0 && <p
+              class="text-muted-foreground text-center"
+            >
+              No posts found in this category.
+            </p>}
+          </div>)}
+        </PostList>
+      </div>
     </section>
   </div>
 </RootLayout>

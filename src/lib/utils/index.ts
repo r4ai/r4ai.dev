@@ -5,3 +5,8 @@ export { getPostEntries } from "./posts"
 export { isServer } from "./runtime"
 export { cn } from "./tailwindcss"
 export type { PartiallyPartial, Split } from "./types"
+export {
+  postIconTransitionName,
+  postTitleTransitionName,
+  toViewTransitionName,
+} from "./view-transition"

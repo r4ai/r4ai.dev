@@ -1,8 +1,12 @@
 ---
 import * as fs from "node:fs/promises"
 
-import { cn } from "@/lib/utils"
-import { getIconHtml } from "@/lib/utils"
+import {
+  cn,
+  getIconHtml,
+  postIconTransitionName,
+  postTitleTransitionName,
+} from "@/lib/utils"
 
 import { MdxFileLink } from "./mdx-file-link"
 import { PublishedAt } from "./published-at"
@@ -38,14 +42,20 @@ const iconHtml = await getIconHtml(fluentEmojiIcons, icon)
 ---
 
 <header
+  id="post-header"
   class={cn(
     "grid items-center justify-center container max-w-(--breakpoint-lg)",
     className
   )}
 >
-  <div class="mx-auto text-6xl lg:text-7xl" set:html={iconHtml} />
+  <div
+    class="mx-auto text-6xl lg:text-7xl"
+    style={{ viewTransitionName: postIconTransitionName(slug) }}
+    set:html={iconHtml}
+  />
   <h1
-    class="mt-4 mb-8 text-center text-3xl font-black lg:text-4xl"
+    class="mx-auto mt-4 mb-8 w-fit text-center text-3xl font-black lg:text-4xl"
+    style={{ viewTransitionName: postTitleTransitionName(slug) }}
     set:html={title}
   />
   <div class="grid items-center justify-center gap-4">
