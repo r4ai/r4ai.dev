@@ -20,8 +20,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Node.js
+      - name: Setup tools
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: "2026.12.0"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build website
@@ -58,7 +60,11 @@ jobs:
       - name: Setup Node.js for deployment
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          tool_versions: "nodejs 26.14.0"
+          version: "2026.12.0"
+          # No checkout here, so declare the one tool Wrangler needs.
+          mise_toml: |
+            [tools]
+            node = "26.14.0"
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:

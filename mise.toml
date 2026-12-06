@@ -1,0 +1,10 @@
+# Tool versions for local development and CI (jdx/mise-action).
+# mise.lock pins each tool's download URL and checksum per platform;
+# refresh it with `mise lock` after changing a version here.
+[tools]
+node = "26.14.0"
+pnpm = "12.26.0"
+typst = "0.15.1"
+
+[settings]
+lockfile = true

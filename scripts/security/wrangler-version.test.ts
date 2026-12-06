@@ -18,21 +18,17 @@ test("Cloudflare Pages deployment pins the Wrangler version", async () => {
 
 test("deployment provisions the project Node version before running Wrangler", async () => {
   const workflow = await readFile(workflowUrl, "utf8")
-  const toolVersions = await readFile(
-    new URL("../../.tool-versions", import.meta.url),
+  const miseConfig = await readFile(
+    new URL("../../mise.toml", import.meta.url),
     "utf8"
   )
-  const nodeVersion = toolVersions.match(/^nodejs (\S+)$/m)?.[1]
+  const nodeVersion = miseConfig.match(/^node = "(\S+)"$/m)?.[1]
   assert.ok(nodeVersion)
 
   const deploy = workflow.slice(workflow.indexOf("\n  deploy:"))
   const setup = deploy.indexOf("uses: jdx/mise-action@")
   const publish = deploy.indexOf("uses: cloudflare/wrangler-action@")
   assert.ok(setup >= 0 && setup < publish)
-  assert.ok(
-    deploy
-      .slice(setup, publish)
-      .includes(`tool_versions: "nodejs ${nodeVersion}"`)
-  )
+  assert.ok(deploy.slice(setup, publish).includes(`node = "${nodeVersion}"`))
   assert.doesNotMatch(deploy, /uses: actions\/checkout@/)
 })
