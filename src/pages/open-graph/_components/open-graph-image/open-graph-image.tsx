@@ -53,7 +53,7 @@ export const OpenGraphImage = (): ReactLikeObject => {
         {
           type: "div",
           props: {
-            tw: "flex flex-row items-center mx-32",
+            tw: "relative flex flex-row items-center mx-32",
             children: [
               {
                 type: "h1",

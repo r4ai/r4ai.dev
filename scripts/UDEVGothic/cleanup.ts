@@ -4,14 +4,14 @@ import { promisify } from "node:util"
 
 const exec = promisify(execCallback)
 
-await fs.rmdir("udev-gothic", { recursive: true })
-await fs.rmdir("fonts", { recursive: true })
+await fs.rm("udev-gothic", { recursive: true, force: true })
+await fs.rm("fonts", { recursive: true, force: true })
 
 // rm "UDEVGothic_v*.zip"
 const dirs = await fs.readdir(".", { withFileTypes: true })
 for (const dir of dirs) {
   if (dir.name.startsWith("UDEVGothic_v")) {
-    if (dir.isDirectory()) await fs.rmdir(dir.name, { recursive: true })
+    if (dir.isDirectory()) await fs.rm(dir.name, { recursive: true })
     else if (dir.isFile() && dir.name.endsWith(".zip")) await fs.rm(dir.name)
   }
 }

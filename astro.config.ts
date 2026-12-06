@@ -30,8 +30,8 @@ import {
   createLinkCardTransformer,
   loadLinkMetadata,
 } from "./src/lib/unified-plugins/remark-link-card"
-import pagefind from "./src/lib/vite-plugins/vite-plugin-pagefind"
-import rawTransform from "./src/lib/vite-plugins/vite-plugin-raw-transform"
+import pagefind from "./src/lib/vite-plugins/vite-plugin-pagefind/index.ts"
+import rawTransform from "./src/lib/vite-plugins/vite-plugin-raw-transform/index.ts"
 
 // https://astro.build/config
 export default defineConfig({

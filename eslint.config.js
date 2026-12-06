@@ -1,6 +1,7 @@
 // @ts-check
 
 import eslint from "@eslint/js"
+import { defineConfig } from "eslint/config"
 import gitignore from "eslint-config-flat-gitignore"
 import eslintConfigPrettier from "eslint-config-prettier"
 import eslintPluginAstro from "eslint-plugin-astro"
@@ -10,10 +11,10 @@ import sonarjs from "eslint-plugin-sonarjs"
 import globals from "globals"
 import tsEslint from "typescript-eslint"
 
-export default tsEslint.config(
+export default defineConfig(
   gitignore(),
   eslint.configs.recommended,
-  ...tsEslint.configs.recommended,
+  tsEslint.configs.recommended,
   {
     files: ["**/*.stories.{ts,tsx}"],
     rules: {
@@ -21,8 +22,8 @@ export default tsEslint.config(
     },
   },
   solid,
-  ...eslintPluginAstro.configs.recommended,
-  ...eslintPluginAstro.configs["jsx-a11y-strict"],
+  eslintPluginAstro.configs.recommended,
+  eslintPluginAstro.configs["jsx-a11y-strict"],
   {
     plugins: {
       "simple-import-sort": simpleImportSort,

@@ -196,11 +196,13 @@ describe(useColorScheme.name, () => {
       expect(document.documentElement.dataset.colorScheme).toBe("light")
       matchMediaMock.destroy()
     }
-    fc.assert(
-      fc.property(...arbitraries, predicate).afterEach(() => {
-        vi.resetAllMocks()
-        localStorage.clear()
-      })
-    )
+    fc.assert(fc.property(...arbitraries, predicate), {
+      plugins: [
+        fc.afterEach(() => {
+          vi.resetAllMocks()
+          localStorage.clear()
+        }),
+      ],
+    })
   })
 })

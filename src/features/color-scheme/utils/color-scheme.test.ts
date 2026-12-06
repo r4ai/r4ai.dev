@@ -151,11 +151,9 @@ describe(loadColorScheme.name, () => {
       localStorage.setItem(LOCAL_STORAGE_KEY_COLOR_SCHEME, colorScheme)
       expect(loadColorScheme()).toBe(undefined)
     }
-    fc.assert(
-      fc
-        .property(...arbitraries, predicate)
-        .afterEach(() => localStorage.clear())
-    )
+    fc.assert(fc.property(...arbitraries, predicate), {
+      plugins: [fc.afterEach(() => localStorage.clear())],
+    })
   })
 })
 

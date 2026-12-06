@@ -46,7 +46,7 @@ export const OpenGraphImage = ({
         {
           type: "h1",
           props: {
-            tw: "text-7xl mx-8 text-gray-50 leading-snug max-w-[70%]",
+            tw: "relative text-7xl mx-8 text-gray-50 leading-snug max-w-[70%]",
             style: {
               "text-shadow": "0 0 10px #000",
             },

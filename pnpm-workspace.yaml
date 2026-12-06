@@ -12,7 +12,7 @@ autoInstallPeers: false
 
 overrides:
   # Keep Satori on the maintained fflate release line.
-  "satori@0.33.5>fflate": "0.8.3"
+  "satori@0.64.3>fflate": "0.8.3"
   # Keep Markdown's generated classes aligned with the directly imported CSS.
   "rehype-katex@7.0.1>katex": "$katex"
 
