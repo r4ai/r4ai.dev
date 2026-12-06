@@ -88,14 +88,18 @@ test("renders GitHub files as code blocks with line numbers", async () => {
     hProperties: {
       provider: "GitHub",
       url: "https://github.com/octocat/Spoon-Knife/blob/main/README.md#L2-L3",
-      label: "octocat/Spoon-Knife/main/README.md#L2-L3",
+      source: "octocat/Spoon-Knife",
+      sourceUrl: "https://github.com/octocat/Spoon-Knife",
+      title: "README.md",
+      ref: "main",
+      lines: "2〜3行目",
     },
   })
   assert.deepEqual((node as { children?: unknown }).children, [
     {
       type: "code",
       lang: "md",
-      meta: 'title="README.md" showLineNumbers startLine=2',
+      meta: "showLineNumbers startLine=2",
       value: "b\nc",
     },
   ])

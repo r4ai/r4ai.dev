@@ -1,20 +1,13 @@
 import type { Component } from "solid-js"
 
+import { TWEET_THEME_SCRIPT } from "./theme-scripts"
+
 export type EmbedTweetProps = {
   /** Canonical post URL. */
   url: string
   id: string
   conversation?: "none"
 }
-
-// Matches the widget theme to the site's color scheme before widgets.js
-// renders the post. Static code only; no user input is interpolated.
-const THEME_SCRIPT = `(() => {
-  const quote = document.currentScript?.previousElementSibling
-  if (!quote) return
-  const dark = document.documentElement.dataset.colorScheme === "dark"
-  quote.dataset.theme = dark ? "dark" : "light"
-})()`
 
 /**
  * An X (Twitter) post. The markup is built from the post URL only; X's
@@ -35,7 +28,7 @@ export const EmbedTweet: Component<EmbedTweetProps> = (props) => {
         </a>
       </blockquote>
       {/* eslint-disable-next-line solid/no-innerhtml */}
-      <script innerHTML={THEME_SCRIPT} />
+      <script innerHTML={TWEET_THEME_SCRIPT} />
       <script
         async
         src="https://platform.twitter.com/widgets.js"

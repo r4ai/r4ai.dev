@@ -16,10 +16,20 @@ export type CodeSnippet = {
 
 export type CodeEmbed = {
   provider: "GitHub" | "Gist"
-  /** Link to the original page. */
+  /** Link to the original file or gist. */
   url: string
-  /** Label shown in the embed header. */
-  label: string
+  /** `owner/repo` for GitHub, the user for Gist. */
+  source: string
+  /** Link to the repository or the user's gists. */
+  sourceUrl: string
+  /** File path for GitHub, the description (or first file) for Gist. */
+  title: string
+  /** Branch, tag or (shortened) commit of a GitHub file. */
+  ref?: string
+  /** Human-readable line range, e.g. `1〜3行目`. */
+  lines?: string
+  /** Number of files shown from a gist. */
+  fileCount?: number
   snippets: CodeSnippet[]
 }
 
@@ -87,6 +97,10 @@ const sliceLines = (text: string, range: ReturnType<typeof parseLineRange>) => {
   }
 }
 
+/** Shortens a full commit SHA the way GitHub displays it. */
+const shortenRef = (ref: string) =>
+  /^[\da-f]{40}$/i.test(ref) ? ref.slice(0, 7) : ref
+
 const isSafePath = (parts: string[]) =>
   parts.length >= 2 && parts.every((part) => part !== "" && part !== "..")
 
@@ -94,21 +108,39 @@ const isSafePath = (parts: string[]) =>
  * Matches `https://github.com/{owner}/{repo}/blob/{ref}/{path}`.
  * Returns the raw URL and file info, or `undefined` for other URLs.
  */
-export const parseGitHubFileUrl = (url: URL) => {
+const splitBlobPath = (url: URL) => {
   if (url.hostname !== "github.com") return undefined
-  const [owner = "", repo = "", kind, ...rest] = url.pathname
-    .split("/")
-    .slice(1)
-  const valid = kind === "blob" && [owner, repo].every((s) => SEGMENT.test(s))
-  if (!valid || !isSafePath(rest)) return undefined
-  const filename = decodeURIComponent(rest.at(-1) ?? "")
+  const [owner, repo, kind, ...rest] = url.pathname.split("/").slice(1)
+  if (kind !== "blob" || !isSafePath(rest)) return undefined
+  if (![owner, repo].every((part) => part != null && SEGMENT.test(part))) {
+    return undefined
+  }
+  return { owner: owner as string, repo: repo as string, rest }
+}
+
+export const parseGitHubFileUrl = (url: URL) => {
+  const blob = splitBlobPath(url)
+  if (!blob) return undefined
+  const { owner, repo, rest } = blob
+  // A ref containing slashes is ambiguous; like most tools, assume the first
+  // segment is the ref. The raw URL is the same either way.
+  const [ref, ...path] = rest.map((part) => decodeURIComponent(part))
   return {
     rawUrl: `https://raw.githubusercontent.com/${owner}/${repo}/${rest.join("/")}`,
-    filename,
-    // The ref may itself contain slashes, so the label keeps the full path.
-    label: `${owner}/${repo}/${decodeURIComponent(rest.join("/"))}`,
+    owner,
+    repo,
+    ref: shortenRef(ref as string),
+    path: path.join("/"),
+    filename: path.join("/").split("/").pop() ?? "",
     range: parseLineRange(url.hash),
   }
+}
+
+const formatLines = (range: ReturnType<typeof parseLineRange>) => {
+  if (!range) return undefined
+  return range.start === range.end
+    ? `${range.start}行目`
+    : `${range.start}〜${range.end}行目`
 }
 
 export const fetchGitHubFileEmbed = async (
@@ -120,13 +152,14 @@ export const fetchGitHubFileEmbed = async (
   const text = await fetchText(file.rawUrl, fetcher, signal)
   if (isBinary(file.filename, text)) return undefined
   const { code, startLine } = sliceLines(text, file.range)
-  const range = file.range
-    ? `#L${file.range.start}${file.range.end === file.range.start ? "" : `-L${file.range.end}`}`
-    : ""
   return {
     provider: "GitHub",
     url: url.href,
-    label: `${file.label}${range}`,
+    source: `${file.owner}/${file.repo}`,
+    sourceUrl: `https://github.com/${file.owner}/${file.repo}`,
+    title: file.path,
+    ref: file.ref,
+    lines: formatLines(file.range),
     snippets: [
       {
         filename: file.filename,
@@ -154,12 +187,53 @@ export const parseGistUrl = (url: URL) => {
   return { user, id, file: url.searchParams.get("file") ?? undefined }
 }
 
-const GistMetadata = (value: unknown) => {
-  const files = (value as { files?: unknown } | null)?.files
+const parseGistMetadata = (value: unknown) => {
+  const { files, description } = (value ?? {}) as Record<string, unknown>
   if (!Array.isArray(files) || !files.every((f) => typeof f === "string")) {
     throw new Error("Unexpected gist metadata")
   }
-  return files as string[]
+  return {
+    files: files as string[],
+    description: typeof description === "string" ? description.trim() : "",
+  }
+}
+
+const fetchGistFile = async (
+  gist: { user: string; id: string },
+  filename: string,
+  { fetcher, signal }: { fetcher: Fetcher; signal: AbortSignal | undefined }
+): Promise<CodeSnippet | undefined> => {
+  const text = await fetchText(
+    `https://gist.githubusercontent.com/${gist.user}/${gist.id}/raw/${encodeURIComponent(filename)}`,
+    fetcher,
+    signal
+  )
+  if (isBinary(filename, text)) return undefined
+  return {
+    filename,
+    lang: languageOf(filename),
+    code: sliceLines(text, undefined).code,
+  }
+}
+
+const toGistEmbed = (
+  url: URL,
+  gist: { user: string; id: string },
+  description: string,
+  snippets: (CodeSnippet | undefined)[]
+): CodeEmbed | undefined => {
+  const textSnippets = snippets.filter((snippet) => snippet != null)
+  const [first] = textSnippets
+  if (!first) return undefined
+  return {
+    provider: "Gist",
+    url: url.href,
+    source: gist.user,
+    sourceUrl: `https://gist.github.com/${gist.user}`,
+    title: description || first.filename,
+    fileCount: textSnippets.length,
+    snippets: textSnippets,
+  }
 }
 
 export const fetchGistEmbed = async (
@@ -173,32 +247,14 @@ export const fetchGistEmbed = async (
   if (!response.ok) {
     throw new Error(`Failed to fetch ${base}.json: HTTP ${response.status}`)
   }
-  const files = GistMetadata(await response.json()).filter(
+  const metadata = parseGistMetadata(await response.json())
+  const files = metadata.files.filter(
     (filename) => gist.file == null || filename === gist.file
   )
   if (files.length === 0) return undefined
 
   const snippets = await Promise.all(
-    files.map(async (filename) => {
-      const text = await fetchText(
-        `https://gist.githubusercontent.com/${gist.user}/${gist.id}/raw/${encodeURIComponent(filename)}`,
-        fetcher,
-        signal
-      )
-      if (isBinary(filename, text)) return undefined
-      return {
-        filename,
-        lang: languageOf(filename),
-        code: sliceLines(text, undefined).code,
-      }
-    })
+    files.map((filename) => fetchGistFile(gist, filename, { fetcher, signal }))
   )
-  const textSnippets = snippets.filter((snippet) => snippet != null)
-  if (textSnippets.length === 0) return undefined
-  return {
-    provider: "Gist",
-    url: url.href,
-    label: `${gist.user}/${gist.id}${gist.file ? ` · ${gist.file}` : ""}`,
-    snippets: textSnippets,
-  }
+  return toGistEmbed(url, gist, metadata.description, snippets)
 }

@@ -6,9 +6,22 @@
 import { resolveAllowedEmbedUrl } from "./allowlist.ts"
 import type { IframeEmbed } from "./types.ts"
 
-type IframeResolver = (url: URL) => Omit<IframeEmbed, "src"> & {
+type IframeResolver = (url: URL) => Omit<IframeEmbed, "src" | "srcDark"> & {
   src: string | undefined
+  /** Builds the variant of `src` for a color theme, when supported. */
+  theme?: (src: URL, theme: Theme) => void
 }
+
+type Theme = "light" | "dark"
+
+/** A `theme` handler that sets a query parameter unless the author did. */
+const themeParam =
+  (url: URL, name: string, values: Record<Theme, string>) =>
+  (src: URL, theme: Theme) => {
+    if (!url.searchParams.has(name)) src.searchParams.set(name, values[theme])
+  }
+
+const LIGHT_DARK = { light: "light", dark: "dark" }
 
 const SEGMENT = /^[\w-]+$/
 
@@ -73,6 +86,7 @@ const codepen: IframeResolver = (url) => {
     provider: "CodePen",
     src: valid ? codepenSrc(url, user, slug) : undefined,
     height: 450,
+    theme: themeParam(url, "theme-id", LIGHT_DARK),
   }
 }
 
@@ -97,6 +111,14 @@ const jsfiddle: IframeResolver = (url) => {
     provider: "JSFiddle",
     src: valid ? `https://jsfiddle.net/${path}/` : undefined,
     height: 450,
+    theme: (src, theme) => {
+      // https://jsfiddle.net/{fiddle}/embedded/{tabs}/{light|dark}/
+      if (options.some((option) => option === "light" || option === "dark")) {
+        return
+      }
+      const tabs = options[0] ?? "js,html,css,result"
+      src.pathname = `/${[...fiddle, "embedded", tabs, theme].join("/")}/`
+    },
   }
 }
 
@@ -118,6 +140,7 @@ const codesandbox: IframeResolver = (url) => {
     provider: "CodeSandbox",
     src: valid ? src.href : undefined,
     height: 500,
+    theme: themeParam(url, "theme", LIGHT_DARK),
   }
 }
 
@@ -132,6 +155,7 @@ const stackblitz: IframeResolver = (url) => {
     provider: "StackBlitz",
     src: valid ? src.href : undefined,
     height: 500,
+    theme: themeParam(url, "theme", LIGHT_DARK),
   }
 }
 
@@ -152,6 +176,7 @@ const figma: IframeResolver = (url) => {
     provider: "Figma",
     src: valid ? src.href : undefined,
     aspectRatio: "16 / 9",
+    theme: themeParam(url, "theme", LIGHT_DARK),
   }
 }
 
@@ -243,16 +268,30 @@ const resolvers: readonly IframeResolver[] = [
   slideshare,
 ]
 
+const themedSrc = (src: string, theme: ReturnType<IframeResolver>["theme"]) => {
+  if (!theme) return { src }
+  const light = new URL(src)
+  const dark = new URL(src)
+  theme(light, "light")
+  theme(dark, "dark")
+  if (light.href === dark.href) return { src }
+  return { src: light.href, srcDark: dark.href }
+}
+
 /**
  * Resolves a page URL to an allowlisted iframe embed without any network
  * request, or returns `undefined` when no provider recognizes the URL.
+ * Providers with a color theme get a light `src` and a dark `srcDark`.
  */
 export const resolveIframeEmbed = (url: URL): IframeEmbed | undefined => {
   for (const resolve of resolvers) {
-    const { src, ...embed } = resolve(url)
+    const { src, theme, ...embed } = resolve(url)
     if (src == null) continue
-    const allowed = resolveAllowedEmbedUrl(src)
-    if (allowed) return { ...embed, src: allowed.href }
+    const variants = themedSrc(src, theme)
+    const light = resolveAllowedEmbedUrl(variants.src)
+    const dark = variants.srcDark && resolveAllowedEmbedUrl(variants.srcDark)
+    if (!light) continue
+    return { ...embed, src: light.href, ...(dark && { srcDark: dark.href }) }
   }
   return undefined
 }

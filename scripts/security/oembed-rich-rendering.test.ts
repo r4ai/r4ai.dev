@@ -10,10 +10,18 @@ test("rich oEmbed rendering does not inject provider HTML", async () => {
   const oEmbedIframe = await read("oembed-iframe.tsx")
   const embedIframe = await read("embed-iframe.tsx")
 
-  for (const source of [component, oEmbedIframe, embedIframe]) {
+  for (const source of [component, oEmbedIframe]) {
     assert.doesNotMatch(source, /innerHTML/)
+  }
+  for (const source of [component, oEmbedIframe, embedIframe]) {
     assert.doesNotMatch(source, /JSON\.parse\(props\.oEmbed\)/)
   }
+  // The only innerHTML is the static theme-sync script, which interpolates
+  // nothing: it reads URLs from data attributes checked at build time.
+  for (const match of embedIframe.matchAll(/innerHTML=\{([^}]*)\}/g)) {
+    assert.equal(match[1], "IFRAME_THEME_SCRIPT")
+  }
+  assert.doesNotMatch(await read("theme-scripts.ts"), /\$\{/)
   assert.match(component, /<OEmbedIframe /)
   // Only allowlisted embed URLs are framed; everything else is a link.
   assert.match(oEmbedIframe, /resolveOEmbedIframe\(props\.oEmbed\)/)

@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest"
 import { parseYouTubeTime, resolveIframeEmbed } from "./iframe-providers"
 
 const src = (url: string) => resolveIframeEmbed(new URL(url))?.src
+const variants = (url: string) => {
+  const embed = resolveIframeEmbed(new URL(url))
+  return [embed?.src, embed?.srcDark]
+}
 
 describe("resolveIframeEmbed", () => {
   it.each([
@@ -20,15 +24,15 @@ describe("resolveIframeEmbed", () => {
     ],
     [
       "https://codepen.io/noeldelgado/pen/BaogqYy",
-      "https://codepen.io/noeldelgado/embed/BaogqYy?default-tab=result",
+      "https://codepen.io/noeldelgado/embed/BaogqYy?default-tab=result&theme-id=light",
     ],
     [
       "https://codepen.io/noeldelgado/pen/BaogqYy?default-tab=html,css",
-      "https://codepen.io/noeldelgado/embed/BaogqYy?default-tab=html%2Ccss",
+      "https://codepen.io/noeldelgado/embed/BaogqYy?default-tab=html%2Ccss&theme-id=light",
     ],
     [
       "https://jsfiddle.net/r4aijp/1e08bp7y/",
-      "https://jsfiddle.net/r4aijp/1e08bp7y/embedded/",
+      "https://jsfiddle.net/r4aijp/1e08bp7y/embedded/js,html,css,result/light/",
     ],
     [
       "https://jsfiddle.net/9wkngdue/embedded/js,result/dark/",
@@ -36,24 +40,27 @@ describe("resolveIframeEmbed", () => {
     ],
     [
       "https://codesandbox.io/embed/guess-movie-erpn1?fontsize=14",
-      "https://codesandbox.io/embed/guess-movie-erpn1?fontsize=14",
+      "https://codesandbox.io/embed/guess-movie-erpn1?fontsize=14&theme=light",
     ],
-    ["https://codesandbox.io/s/abc123", "https://codesandbox.io/embed/abc123"],
+    [
+      "https://codesandbox.io/s/abc123",
+      "https://codesandbox.io/embed/abc123?theme=light",
+    ],
     [
       "https://codesandbox.io/p/sandbox/modest-rain-sjpj2s",
-      "https://codesandbox.io/embed/sjpj2s",
+      "https://codesandbox.io/embed/sjpj2s?theme=light",
     ],
     [
       "https://stackblitz.com/edit/angular-examples?file=src/main.ts",
-      "https://stackblitz.com/edit/angular-examples?file=src%2Fmain.ts&embed=1",
+      "https://stackblitz.com/edit/angular-examples?file=src%2Fmain.ts&embed=1&theme=light",
     ],
     [
       "https://www.figma.com/file/nrPSsILSYjesyc5UHjYYa4/Embed-Kit-2.0-examples",
-      "https://embed.figma.com/design/nrPSsILSYjesyc5UHjYYa4/Embed-Kit-2.0-examples?embed-host=r4ai.dev",
+      "https://embed.figma.com/design/nrPSsILSYjesyc5UHjYYa4/Embed-Kit-2.0-examples?embed-host=r4ai.dev&theme=light",
     ],
     [
       "https://www.figma.com/proto/nrPSsILSYjesyc5UHjYYa4?node-id=5-3",
-      "https://embed.figma.com/proto/nrPSsILSYjesyc5UHjYYa4?node-id=5-3&embed-host=r4ai.dev",
+      "https://embed.figma.com/proto/nrPSsILSYjesyc5UHjYYa4?node-id=5-3&embed-host=r4ai.dev&theme=light",
     ],
     [
       "https://blueprintue.com/blueprint/xmdvzpam/",
@@ -96,6 +103,39 @@ describe("resolveIframeEmbed", () => {
     "https://example.com/embed/x",
   ])("does not resolve %s", (url) => {
     expect(src(url)).toBeUndefined()
+  })
+})
+
+describe("theme variants", () => {
+  it.each([
+    [
+      "https://codepen.io/a/pen/b",
+      "https://codepen.io/a/embed/b?default-tab=result&theme-id=light",
+      "https://codepen.io/a/embed/b?default-tab=result&theme-id=dark",
+    ],
+    [
+      "https://jsfiddle.net/a/b/embedded/js,result/",
+      "https://jsfiddle.net/a/b/embedded/js,result/light/",
+      "https://jsfiddle.net/a/b/embedded/js,result/dark/",
+    ],
+    [
+      "https://stackblitz.com/edit/x",
+      "https://stackblitz.com/edit/x?embed=1&theme=light",
+      "https://stackblitz.com/edit/x?embed=1&theme=dark",
+    ],
+  ])("%s", (url, light, dark) => {
+    expect(variants(url)).toEqual([light, dark])
+  })
+
+  it.each([
+    // The author chose a theme.
+    "https://codepen.io/a/pen/b?theme-id=dark",
+    "https://jsfiddle.net/a/b/embedded/js,result/dark/",
+    "https://codesandbox.io/embed/abc?theme=dark",
+    // No theme option.
+    "https://www.youtube.com/watch?v=WRVsOCh907o",
+  ])("has no dark variant for %s", (url) => {
+    expect(variants(url)[1]).toBeUndefined()
   })
 })
 

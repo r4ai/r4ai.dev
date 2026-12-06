@@ -47,6 +47,8 @@ describe("resolveOEmbedIframe", () => {
       src: "https://open.spotify.com/embed/track/abc?si=1&utm_source=oembed",
       title: "Track",
       height: 152,
+      srcDark:
+        "https://open.spotify.com/embed/track/abc?si=1&utm_source=oembed&theme=0",
     })
   })
 

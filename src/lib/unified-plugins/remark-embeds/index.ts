@@ -98,17 +98,14 @@ const codeNode = (embed: CodeEmbed): EmbedNode => ({
   type: "embed",
   data: {
     hName: "embed-code",
-    hProperties: toProperties({
-      provider: embed.provider,
-      url: embed.url,
-      label: embed.label,
-    }),
+    hProperties: toProperties({ ...embed, snippets: undefined }),
   },
   children: embed.snippets.map((snippet) => ({
     type: "code",
     lang: snippet.lang,
     meta: [
-      `title=${quote(snippet.filename)}`,
+      // A GitHub file's path is already in the embed header.
+      embed.provider === "Gist" ? `title=${quote(snippet.filename)}` : "",
       "showLineNumbers",
       snippet.startLine ? `startLine=${snippet.startLine}` : "",
     ]

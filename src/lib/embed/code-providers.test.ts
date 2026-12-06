@@ -28,7 +28,11 @@ describe("fetchGitHubFileEmbed", () => {
     expect(embed).toEqual({
       provider: "GitHub",
       url: "https://github.com/octocat/Spoon-Knife/blob/main/src/index.ts",
-      label: "octocat/Spoon-Knife/main/src/index.ts",
+      source: "octocat/Spoon-Knife",
+      sourceUrl: "https://github.com/octocat/Spoon-Knife",
+      title: "src/index.ts",
+      ref: "main",
+      lines: undefined,
       snippets: [
         {
           filename: "index.ts",
@@ -47,7 +51,7 @@ describe("fetchGitHubFileEmbed", () => {
       ),
       { fetcher }
     )
-    expect(embed?.label).toBe("octocat/Spoon-Knife/main/src/index.ts#L2-L3")
+    expect(embed?.lines).toBe("2〜3行目")
     expect(embed?.snippets[0]).toMatchObject({
       code: "two\nthree",
       startLine: 2,
@@ -61,7 +65,22 @@ describe("fetchGitHubFileEmbed", () => {
       ),
       { fetcher }
     )
+    expect(embed?.lines).toBe("3行目")
     expect(embed?.snippets[0]).toMatchObject({ code: "three", startLine: 3 })
+  })
+
+  it("shortens commit SHAs", async () => {
+    const sha = "0123456789abcdef0123456789abcdef01234567"
+    const embed = await fetchGitHubFileEmbed(
+      new URL(`https://github.com/o/r/blob/${sha}/a/b.rs#L1`),
+      {
+        fetcher: fakeFetch({
+          [`https://raw.githubusercontent.com/o/r/${sha}/a/b.rs`]: "x",
+        }),
+      }
+    )
+    expect(embed).toMatchObject({ ref: "0123456", title: "a/b.rs" })
+    expect(embed?.snippets[0]?.lang).toBe("rs")
   })
 
   it("skips binary files", async () => {
@@ -97,14 +116,19 @@ describe("fetchGitHubFileEmbed", () => {
 describe("fetchGistEmbed", () => {
   const base = "https://gist.github.com/r4ai/abc123"
   const fetcher = fakeFetch({
-    [`${base}.json`]: { files: ["a.ts", "b.md"] },
+    [`${base}.json`]: { files: ["a.ts", "b.md"], description: " Demo " },
     "https://gist.githubusercontent.com/r4ai/abc123/raw/a.ts": "const a = 1\n",
     "https://gist.githubusercontent.com/r4ai/abc123/raw/b.md": "# b\n",
   })
 
   it("embeds every file", async () => {
     const embed = await fetchGistEmbed(new URL(base), { fetcher })
-    expect(embed?.label).toBe("r4ai/abc123")
+    expect(embed).toMatchObject({
+      source: "r4ai",
+      sourceUrl: "https://gist.github.com/r4ai",
+      title: "Demo",
+      fileCount: 2,
+    })
     expect(embed?.snippets).toEqual([
       { filename: "a.ts", lang: "ts", code: "const a = 1" },
       { filename: "b.md", lang: "md", code: "# b" },
@@ -115,7 +139,7 @@ describe("fetchGistEmbed", () => {
     const embed = await fetchGistEmbed(new URL(`${base}?file=b.md`), {
       fetcher,
     })
-    expect(embed?.label).toBe("r4ai/abc123 · b.md")
+    expect(embed?.fileCount).toBe(1)
     expect(embed?.snippets.map((s) => s.filename)).toEqual(["b.md"])
   })
 

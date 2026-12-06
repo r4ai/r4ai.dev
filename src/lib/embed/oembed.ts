@@ -54,6 +54,16 @@ const findIframeTag = (html: unknown) =>
 const pickNumber = (tag: string, name: string, value: unknown) =>
   toPositiveNumber(value) ?? toPositiveNumber(getAttribute(tag, name))
 
+/** Spotify's player has a dark theme (`theme=0`); the default is colorful. */
+const darkVariant = (url: URL): Pick<IframeEmbed, "srcDark"> => {
+  if (url.hostname !== "open.spotify.com" || url.searchParams.has("theme")) {
+    return {}
+  }
+  const dark = new URL(url.href)
+  dark.searchParams.set("theme", "0")
+  return { srcDark: dark.href }
+}
+
 const stringOr = <T>(value: unknown, fallback: T) =>
   typeof value === "string" ? value : fallback
 
@@ -88,6 +98,7 @@ export const resolveOEmbedIframe = (
   return {
     provider: stringOr(oEmbed.provider_name, url.host),
     src: url.href,
+    ...darkVariant(url),
     title: stringOr(title, undefined),
     ...sizeOf(url, iframeTag, oEmbed),
   }
