@@ -129,7 +129,11 @@ const DropdownMenuDemo: Component = () => {
 }
 
 export const Default: Story = {
-  args: {
-    children: <DropdownMenuDemo />,
-  },
+  // Render inside the story's reactive root: JSX in `args` is evaluated when
+  // the CSF module is imported, where Solid 2 cannot access Kobalte's context.
+  render: () => (
+    <Wrapper>
+      <DropdownMenuDemo />
+    </Wrapper>
+  ),
 }
