@@ -131,12 +131,15 @@ const SearchResults: Component<SearchResultsProps> = (props) => {
     return transform ? await transform(searchResults) : searchResults?.results
   })
 
-  // Reset keyboard navigation whenever a new result set lands.
+  // Reset keyboard navigation whenever a new result set lands. Track the
+  // array itself: a new query with the same number of hits must still reset.
   createEffect(
-    () => searchResults()?.length ?? 0,
-    (length) => {
+    () => searchResults(),
+    (results) => {
       setResultRefs(
-        Array.from<HTMLAnchorElement | undefined>({ length }).fill(undefined)
+        Array.from<HTMLAnchorElement | undefined>({
+          length: results?.length ?? 0,
+        }).fill(undefined)
       )
       setActiveIndex(0)
     }
