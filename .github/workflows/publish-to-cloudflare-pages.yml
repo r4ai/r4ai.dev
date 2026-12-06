@@ -101,14 +101,16 @@ jobs:
           ALIAS_URL: ${{ needs.deploy.outputs.alias-url }}
         run: |
           marker="<!-- cloudflare-pages-preview -->"
+          # The branch alias always points to the latest push; fall back to the
+          # per-deployment URL only if Wrangler did not report an alias.
+          preview_url="${ALIAS_URL:-${DEPLOYMENT_URL}}"
           body="$(cat <<BODY
           ${marker}
           ### Cloudflare Pages preview
 
-          | | URL |
-          | --- | --- |
-          | Branch | ${ALIAS_URL:-"-"} |
-          | Commit (\`${COMMIT_SHA:0:7}\`) | ${DEPLOYMENT_URL:-"-"} |
+          ${preview_url}
+
+          <sub>Updated for ${COMMIT_SHA}</sub>
           BODY
           )"
 
