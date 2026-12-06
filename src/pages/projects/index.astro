@@ -8,7 +8,9 @@ import RemarkEmbed from "@/assets/imgs/projects/remark-embed.png"
 import ShadcnIced from "@/assets/imgs/projects/shadcn-iced.png"
 import Shuiro from "@/assets/imgs/projects/shuiro.png"
 import ACRN from "@/assets/imgs/projects/tinnitus-reducer-acrn.png"
+import VibeRacingPoster from "@/assets/imgs/projects/vibe-racing.png"
 import ZeroGesture from "@/assets/imgs/projects/zero-gesture.png"
+import VibeRacingVideo from "@/assets/videos/projects/vibe-racing.mp4"
 import { RootLayout } from "@/components/layouts"
 
 import { ProjectCard } from "./_components"
@@ -109,7 +111,7 @@ import { ProjectCard } from "./_components"
         ]}
       />
       <ProjectCard
-        class="col-span-6 row-span-2 md:col-span-3 xl:col-span-2"
+        class="col-span-6 row-span-2 lg:col-span-3"
         title="shadcn-iced"
         description="shadcn/ui のコンポーネントを Rust の GUI ライブラリ iced 向けに移植した UI コンポーネント集"
         year="2026"
@@ -124,6 +126,24 @@ import { ProjectCard } from "./_components"
           },
           {
             href: "https://github.com/r4ai/shadcn-iced",
+            label: "GitHub",
+          },
+        ]}
+      />
+      <ProjectCard
+        class="col-span-6 row-span-2 lg:col-span-3"
+        title="vibe-racing"
+        description="走行中の無線の質問に AI エージェントがレースエンジニアとして答える。レースゲームのテレメトリを解析する CLI と Claude Code / Codex 用スキル"
+        year="2026"
+        video={{
+          src: VibeRacingVideo,
+          poster: VibeRacingPoster,
+          label:
+            "vibe-racingの紹介動画。ハンドルのボタンを押して話しかけると、AIエージェントがレースエンジニアとして声で答える",
+        }}
+        links={[
+          {
+            href: "https://github.com/r4ai/vibe-racing",
             label: "GitHub",
           },
         ]}
@@ -248,18 +268,6 @@ import { ProjectCard } from "./_components"
         links={[
           {
             href: "https://github.com/r4ai/vacuum",
-            label: "GitHub",
-          },
-        ]}
-      />
-      <ProjectCard
-        class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
-        title="vibe-racing"
-        description="走行中の無線の質問に AI エージェントがレースエンジニアとして答える。レースゲームのテレメトリを解析する CLI と Claude Code / Codex 用スキル"
-        year="2026"
-        links={[
-          {
-            href: "https://github.com/r4ai/vibe-racing",
             label: "GitHub",
           },
         ]}
