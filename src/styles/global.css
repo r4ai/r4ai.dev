@@ -200,42 +200,40 @@
   Page transitions (cross-document View Transitions API)
   https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using#basic_mpa_view_transition
 
+  The `@view-transition` opt-in itself is inlined in the root layout's <head>.
   Browsers without support simply navigate without animation.
 */
-@view-transition {
-  navigation: auto;
-}
-
 @keyframes page-fade-out {
   to {
     opacity: 0;
-    transform: translateY(-0.5rem);
   }
 }
 
 @keyframes page-fade-in {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(12px);
   }
 }
 
+/* The old page fades out quickly while the new one rises in */
 ::view-transition-old(root) {
-  animation: 150ms ease-in both page-fade-out;
+  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both page-fade-out;
 }
 
 ::view-transition-new(root) {
-  animation: 250ms ease-out 50ms both page-fade-in;
+  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both page-fade-in;
 }
 
 /* Elements persisted (header) or morphed (post icon / title) across pages */
 ::view-transition-group(*) {
-  animation-duration: 350ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
+/* Crossfade of the morphing snapshots (`root` rules above are more specific) */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 300ms;
+  animation-timing-function: ease;
 }
