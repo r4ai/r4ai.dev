@@ -195,3 +195,47 @@
 * {
   @apply border-border dark:border-border;
 }
+
+/*
+  Page transitions (cross-document View Transitions API)
+  https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using#basic_mpa_view_transition
+
+  Browsers without support simply navigate without animation.
+*/
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+::view-transition-old(root) {
+  animation: 150ms ease-in both page-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 250ms ease-out 50ms both page-fade-in;
+}
+
+/* Elements persisted (header) or morphed (post icon / title) across pages */
+::view-transition-group(*) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

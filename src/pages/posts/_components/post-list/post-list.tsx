@@ -14,6 +14,7 @@ type PostCategory = "tech" | "hobby"
 
 export type PostListItem = {
   title: string
+  slug: string
   tags: string[]
   href: string
   icon: string
@@ -34,6 +35,7 @@ const PostGrid: Component<PostGridProps> = (props) => {
           {(post) => (
             <PostCard
               title={post.title}
+              slug={post.slug}
               tags={post.tags}
               icon={post.icon}
               href={post.href}

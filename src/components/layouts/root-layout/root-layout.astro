@@ -6,6 +6,7 @@ import type { HTMLAttributes } from "astro/types"
 import { Footer, Header } from "@/components/layouts"
 import { Toaster } from "@/components/ui/toaster"
 import initColorSchemeScript from "@/features/color-scheme/scripts/init-color-scheme?transform"
+import initViewTransitionScript from "@/features/view-transition/scripts/init-view-transition?transform"
 import { cn, getLanguageFromLocale, type PartiallyPartial } from "@/lib/utils"
 
 import { SEO, type SEOProps } from "./seo"
@@ -49,6 +50,12 @@ const {
       {url}
     />
     <script is:inline set:html={initColorSchemeScript} data-cfasync="false" />
+    <script
+      is:inline
+      set:html={initViewTransitionScript}
+      data-cfasync="false"
+    />
+    <slot name="head" />
   </head>
   <body class="bg-background text-foreground flex min-h-full flex-col">
     <Header />

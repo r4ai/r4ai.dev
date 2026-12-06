@@ -43,6 +43,7 @@ const posts = await Promise.all(
 
 const selectedPosts = posts.sort(byPublishedAtDesc).map((post) => ({
   title: post.props.entry.data.title,
+  slug: post.params.slug,
   tags: post.props.entry.data.tags ?? [],
   icon: post.props.entry.data.svg,
   href: `/posts/${post.params.slug}`,
@@ -53,10 +54,14 @@ const selectedPosts = posts.sort(byPublishedAtDesc).map((post) => ({
 ---
 
 <RootLayout title="Posts">
+  <!-- Wait for the post list before the view transition captures the page -->
+  <link slot="head" rel="expect" href="#post-list" blocking="render" />
   <div class="container mx-auto mt-6 mb-12 grid gap-24">
     <section class="flex flex-col items-center gap-8">
       <h2 class="font-times text-4.5xl text-center font-black">Posts</h2>
-      <PostList posts={selectedPosts} client:load />
+      <div id="post-list" class="w-full">
+        <PostList posts={selectedPosts} client:load />
+      </div>
     </section>
   </div>
 </RootLayout>
