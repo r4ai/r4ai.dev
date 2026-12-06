@@ -1,17 +1,16 @@
 import type { Component } from "solid-js"
 
-import { Link, Paragraph } from "@/components/typography"
+import { OEmbedIframe } from "./oembed-iframe"
 
 export type OEmbedVideoProps = {
   url: string
   oEmbed: string
 }
 
-// todo: add storybook
+/**
+ * Provider HTML is never injected: only allowlisted iframe embeds are
+ * rendered, and anything else falls back to a link to the original URL.
+ */
 export const OEmbedVideo: Component<OEmbedVideoProps> = (props) => {
-  return (
-    <Paragraph>
-      <Link href={props.url}>{props.url}</Link>
-    </Paragraph>
-  )
+  return <OEmbedIframe url={props.url} oEmbed={props.oEmbed} />
 }
