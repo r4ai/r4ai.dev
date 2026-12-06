@@ -5,6 +5,7 @@ import Order from "@/assets/imgs/projects/order.png"
 import R4aiDev from "@/assets/imgs/projects/r4ai.dev.png"
 import RemarkCallout from "@/assets/imgs/projects/remark-callout.png"
 import RemarkEmbed from "@/assets/imgs/projects/remark-embed.png"
+import ShadcnIced from "@/assets/imgs/projects/shadcn-iced.png"
 import Shuiro from "@/assets/imgs/projects/shuiro.png"
 import ACRN from "@/assets/imgs/projects/tinnitus-reducer-acrn.png"
 import ZeroGesture from "@/assets/imgs/projects/zero-gesture.png"
@@ -103,6 +104,26 @@ import { ProjectCard } from "./_components"
         links={[
           {
             href: "https://github.com/r4ai/remark-callout",
+            label: "GitHub",
+          },
+        ]}
+      />
+      <ProjectCard
+        class="col-span-6 row-span-2 md:col-span-3 xl:col-span-2"
+        title="shadcn-iced"
+        description="shadcn/ui のコンポーネントを Rust の GUI ライブラリ iced 向けに移植した UI コンポーネント集"
+        year="2026"
+        image={{
+          src: ShadcnIced,
+          alt: "shadcn-icedで作成したダッシュボードの画面",
+        }}
+        links={[
+          {
+            href: "https://shadcn-iced.r4ai.dev",
+            label: "Webサイト",
+          },
+          {
+            href: "https://github.com/r4ai/shadcn-iced",
             label: "GitHub",
           },
         ]}
@@ -227,6 +248,18 @@ import { ProjectCard } from "./_components"
         links={[
           {
             href: "https://github.com/r4ai/vacuum",
+            label: "GitHub",
+          },
+        ]}
+      />
+      <ProjectCard
+        class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
+        title="vibe-racing"
+        description="走行中の無線の質問に AI エージェントがレースエンジニアとして答える。レースゲームのテレメトリを解析する CLI と Claude Code / Codex 用スキル"
+        year="2026"
+        links={[
+          {
+            href: "https://github.com/r4ai/vibe-racing",
             label: "GitHub",
           },
         ]}
