@@ -150,11 +150,34 @@ test("security tests run on the Node release with native type stripping", async 
     await readFile(new URL("../../package.json", import.meta.url), "utf8")
   ) as { engines?: { node?: string } }
 
-  assert.match(toolVersions, /^nodejs 24\.\d+\.\d+$/m)
-  assert.equal(
-    packageJson.engines?.node,
-    `>=${toolVersions.trim().split(" ")[1]}`
+  const nodeVersion = toolVersions.match(/^nodejs (\d+)\.\d+\.\d+$/m)
+  assert.ok(nodeVersion?.[1])
+  assert.ok(Number(nodeVersion[1]) >= 26)
+  assert.equal(packageJson.engines?.node, `>=${nodeVersion[0].split(" ")[1]}`)
+})
+
+test("pnpm is pinned by mise and verified by its packageManager hash", async () => {
+  const toolVersions = await readFile(
+    new URL("../../.tool-versions", import.meta.url),
+    "utf8"
   )
+  const packageJson = JSON.parse(
+    await readFile(new URL("../../package.json", import.meta.url), "utf8")
+  ) as { packageManager?: string }
+
+  const pnpmVersion = toolVersions.match(/^pnpm (\d+\.\d+\.\d+)$/m)?.[1]
+  assert.ok(pnpmVersion)
+  assert.match(
+    packageJson.packageManager ?? "",
+    new RegExp(
+      `^pnpm@${pnpmVersion.replaceAll(".", "\\.")}\\+sha512\\.[0-9a-f]{128}$`
+    )
+  )
+
+  for (const workflowUrl of workflowUrls) {
+    const workflow = await readFile(workflowUrl, "utf8")
+    assert.doesNotMatch(workflow, /COREPACK/)
+  }
 })
 
 test("Renovate batches dependency updates into a weekly window", async () => {
