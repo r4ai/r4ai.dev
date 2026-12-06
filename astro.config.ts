@@ -25,6 +25,7 @@ import {
   transformerMetaDiff,
   transformerTitle,
 } from "./src/lib/shiki-transformers"
+import remarkEmbeds from "./src/lib/unified-plugins/remark-embeds"
 import remarkInlineCode from "./src/lib/unified-plugins/remark-inline-code"
 import {
   createLinkCardTransformer,
@@ -64,6 +65,9 @@ export default defineConfig({
       remarkPlugins: [
         remarkMath,
         remarkInlineCode,
+        // Rich embeds (YouTube, X, GitHub, …) first; any other bare URL falls
+        // through to the link card below.
+        [remarkEmbeds, { timeoutMs: 10_000 }],
         [
           remarkEmbed,
           {

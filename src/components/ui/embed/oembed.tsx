@@ -2,7 +2,7 @@ import { type Component, createMemo, Match, Switch } from "solid-js"
 import { NoHydration } from "solid-js"
 
 import { Link, Paragraph } from "@/components/typography"
-import { oEmbedProviders } from "@/lib/oembed/providers"
+import { oEmbedProviders } from "@/lib/embed/oembed-providers"
 
 import { OEmbedRich } from "./oembed-rich"
 import { OEmbedVideo } from "./oembed-video"

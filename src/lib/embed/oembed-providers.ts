@@ -6,9 +6,12 @@
  * leaving the embed as a plain link. Calling the JSON endpoint directly is
  * cheaper and far more reliable.
  */
+import { resolveOEmbedIframe } from "./oembed.ts"
+import type { IframeEmbed } from "./types.ts"
+
 type OEmbedProvider = {
   match: (url: URL) => boolean
-  response: (url: URL) => Promise<Response>
+  response: (url: URL, signal?: AbortSignal) => Promise<Response>
 }
 
 const toDimension = (value: unknown) => {
@@ -32,12 +35,18 @@ export const normalizeOEmbedResponse = (data: unknown) => {
   }
 }
 
-const endpoint = (base: string) => async (url: URL) => {
+const endpoint = (base: string) => async (url: URL, signal?: AbortSignal) => {
   const response = await fetch(
-    `${base}?${new URLSearchParams({ format: "json", url: url.href })}`
+    `${base}?${new URLSearchParams({ format: "json", url: url.href })}`,
+    { signal }
   )
   if (!response.ok) return response
-  return Response.json(normalizeOEmbedResponse(await response.json()))
+  try {
+    return Response.json(normalizeOEmbedResponse(await response.json()))
+  } catch {
+    // Some providers answer automated clients with an HTML bot check.
+    return new Response(null, { status: 502 })
+  }
 }
 
 const hostIs =
@@ -71,4 +80,30 @@ export const oEmbedProviders = {
     match: hostIs("soundcloud.com", "www.soundcloud.com", "on.soundcloud.com"),
     response: endpoint("https://soundcloud.com/oembed"),
   },
+  slideshare: {
+    match: hostIs("www.slideshare.net", "slideshare.net"),
+    response: endpoint("https://www.slideshare.net/api/oembed/2"),
+  },
+  docswell: {
+    match: hostIs("www.docswell.com", "docswell.com"),
+    response: endpoint("https://www.docswell.com/service/oembed"),
+  },
 } satisfies Record<string, OEmbedProvider>
+
+/**
+ * Fetches the oEmbed response for `url` from a known provider and resolves
+ * it to an allowlisted iframe. Returns `undefined` when no provider matches
+ * or the response has no allowlisted iframe.
+ */
+export const fetchOEmbedIframe = async (
+  url: URL,
+  signal?: AbortSignal
+): Promise<IframeEmbed | undefined> => {
+  const provider = Object.values(oEmbedProviders).find((provider) =>
+    provider.match(url)
+  )
+  if (!provider) return undefined
+  const response = await provider.response(url, signal)
+  if (!response.ok) return undefined
+  return resolveOEmbedIframe(await response.json())
+}

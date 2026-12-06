@@ -21,7 +21,7 @@
     "astro": "astro",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build",
-    "test:ci:unit": "vitest run && node --test tests/remark-link-card.node-test.ts scripts/security/*.test.ts",
+    "test:ci:unit": "vitest run && node --test tests/remark-link-card.node-test.ts tests/remark-embeds.node-test.ts scripts/security/*.test.ts",
     "test:coverage": "vitest run --coverage --coverage.include='src/{lib,features}/**/*.{ts,tsx}' --coverage.exclude='**/*.d.ts'",
     "test:vrt:unit": "node --test tests/storybook/*.node-test.ts",
     "test:vrt": "playwright test --config=playwright.vrt.config.ts",

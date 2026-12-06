@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { resolveAllowedEmbedUrl, resolveOEmbedIframe } from "./iframe"
+import { resolveOEmbedIframe } from "./oembed"
 
 const oEmbed = (value: Record<string, unknown>) => JSON.stringify(value)
 
@@ -10,18 +10,26 @@ describe("resolveOEmbedIframe", () => {
       resolveOEmbedIframe(
         oEmbed({
           type: "video",
+          provider_name: "YouTube",
           width: 200,
           height: 113,
           html: '<iframe width="200" height="113" src="https://www.youtube.com/embed/Gy5vAs_jQSo?feature=oembed" title="Video"></iframe>',
         })
       )
     ).toEqual({
+      provider: "YouTube",
       src: "https://www.youtube.com/embed/Gy5vAs_jQSo?feature=oembed",
       title: "Video",
-      width: 200,
-      height: 113,
-      layout: "aspect-ratio",
+      aspectRatio: "200 / 113",
     })
+  })
+
+  it("accepts an already parsed response", () => {
+    expect(
+      resolveOEmbedIframe({
+        html: '<iframe src="https://speakerdeck.com/player/abc"></iframe>',
+      })
+    ).toMatchObject({ src: "https://speakerdeck.com/player/abc" })
   })
 
   it("decodes HTML entities and uses a fixed height for Spotify", () => {
@@ -39,7 +47,6 @@ describe("resolveOEmbedIframe", () => {
       src: "https://open.spotify.com/embed/track/abc?si=1&utm_source=oembed",
       title: "Track",
       height: 152,
-      layout: "fixed-height",
     })
   })
 
@@ -65,29 +72,5 @@ describe("resolveOEmbedIframe", () => {
     expect(resolveOEmbedIframe("not json")).toBeUndefined()
     expect(resolveOEmbedIframe("null")).toBeUndefined()
     expect(resolveOEmbedIframe(oEmbed({ html: 1 }))).toBeUndefined()
-  })
-})
-
-describe("resolveAllowedEmbedUrl", () => {
-  it.each([
-    "http://www.youtube.com/embed/x",
-    "javascript:alert(1)",
-    "https://www.youtube.com/watch?v=x",
-    "https://www.youtube.com.evil.example/embed/x",
-    "https://user@www.youtube.com/embed/x",
-    "https://www.youtube.com:8443/embed/x",
-    "//www.youtube.com/embed/x",
-  ])("rejects %s", (src) => {
-    expect(resolveAllowedEmbedUrl(src)).toBeUndefined()
-  })
-
-  it.each([
-    "https://www.youtube-nocookie.com/embed/x",
-    "https://player.vimeo.com/video/1",
-    "https://speakerdeck.com/player/abc",
-    "https://www.slideshare.net/slideshow/embed_code/key/abc",
-    "https://w.soundcloud.com/player/?url=x",
-  ])("accepts %s", (src) => {
-    expect(resolveAllowedEmbedUrl(src)).toBeDefined()
   })
 })

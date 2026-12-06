@@ -12,8 +12,10 @@ export const transformerLineNumbers = (): ShikiTransformer => {
       const meta = parseMeta(this.options.meta?.__raw)
       if (!meta.showLineNumbers) return
 
-      startLine = Number(meta.startLine ?? 1)
+      startLine = parseStartLine(meta.startLine)
       currentLine = startLine
+
+      setGutterWidth(this.pre, startLine, hast)
 
       this.addClassToHast(this.pre, "has-line-numbers")
 
@@ -24,7 +26,7 @@ export const transformerLineNumbers = (): ShikiTransformer => {
         )
           continue
 
-        line.properties["data-line"] = Math.max(startLine - 1, 0) + currentLine
+        line.properties["data-line"] = currentLine
         currentLine += 1
       }
 
@@ -32,6 +34,27 @@ export const transformerLineNumbers = (): ShikiTransformer => {
       currentLine = undefined
     },
   }
+}
+
+const parseStartLine = (value: unknown) => {
+  const line = Number(value ?? 1)
+  return Number.isInteger(line) && line >= 1 ? line : 1
+}
+
+/** Widens the gutter for code that starts deep into a file. */
+const setGutterWidth = (
+  pre: hast.Element,
+  startLine: number,
+  code: hast.Element
+) => {
+  const lineCount = code.children.filter((c) => c.type === "element").length
+  const lastLine = startLine + lineCount - 1
+  pre.properties["style"] = [
+    pre.properties["style"],
+    `--line-number-width: ${String(lastLine).length}ch`,
+  ]
+    .filter(Boolean)
+    .join(";")
 }
 
 const hasClass = (hast: hast.Element, className: string) => {

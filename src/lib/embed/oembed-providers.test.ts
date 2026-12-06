@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { normalizeOEmbedResponse, oEmbedProviders } from "./providers"
+import { normalizeOEmbedResponse, oEmbedProviders } from "./oembed-providers"
 
 describe("normalizeOEmbedResponse", () => {
   it("stringifies a numeric version (Speaker Deck)", () => {
@@ -37,7 +37,9 @@ describe("oEmbedProviders", () => {
   it("does not match lookalike hosts", () => {
     const url = new URL("https://www.youtube.com.evil.example/watch?v=x")
     expect(
-      Object.values(oEmbedProviders).some((provider) => provider.match(url))
+      Object.values(oEmbedProviders).some((provider) =>
+        (provider as { match: (url: URL) => boolean }).match(url)
+      )
     ).toBe(false)
   })
 })

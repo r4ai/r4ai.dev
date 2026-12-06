@@ -1,3 +1,6 @@
+export { EmbedCode, type EmbedCodeProps } from "./embed-code"
+export { EmbedIframe, type EmbedIframeProps } from "./embed-iframe"
+export { EmbedTweet, type EmbedTweetProps } from "./embed-tweet"
 export { OEmbed, type OEmbedProps } from "./oembed"
 export { OEmbedRich, type OEmbedRichProps } from "./oembed-rich"
 export { OEmbedVideo, type OEmbedVideoProps } from "./oembed-video"
