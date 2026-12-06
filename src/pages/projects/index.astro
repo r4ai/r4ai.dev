@@ -8,9 +8,8 @@ import RemarkEmbed from "@/assets/imgs/projects/remark-embed.png"
 import ShadcnIced from "@/assets/imgs/projects/shadcn-iced.png"
 import Shuiro from "@/assets/imgs/projects/shuiro.png"
 import ACRN from "@/assets/imgs/projects/tinnitus-reducer-acrn.png"
-import VibeRacingPoster from "@/assets/imgs/projects/vibe-racing.png"
+import VibeRacing from "@/assets/imgs/projects/vibe-racing.png"
 import ZeroGesture from "@/assets/imgs/projects/zero-gesture.png"
-import VibeRacingVideo from "@/assets/videos/projects/vibe-racing.mp4"
 import { RootLayout } from "@/components/layouts"
 
 import { ProjectCard } from "./_components"
@@ -111,7 +110,7 @@ import { ProjectCard } from "./_components"
         ]}
       />
       <ProjectCard
-        class="col-span-6 row-span-2 lg:col-span-3"
+        class="col-span-6 row-span-2 md:col-span-3 xl:col-span-2"
         title="shadcn-iced"
         description="shadcn/ui のコンポーネントを Rust の GUI ライブラリ iced 向けに移植した UI コンポーネント集"
         year="2026"
@@ -131,17 +130,20 @@ import { ProjectCard } from "./_components"
         ]}
       />
       <ProjectCard
-        class="col-span-6 row-span-2 lg:col-span-3"
+        class="col-span-6 row-span-2 md:col-span-3 xl:col-span-2"
         title="vibe-racing"
         description="走行中の無線の質問に AI エージェントがレースエンジニアとして答える。レースゲームのテレメトリを解析する CLI と Claude Code / Codex 用スキル"
         year="2026"
-        video={{
-          src: VibeRacingVideo,
-          poster: VibeRacingPoster,
-          label:
-            "vibe-racingの紹介動画。ハンドルのボタンを押して話しかけると、AIエージェントがレースエンジニアとして声で答える",
+        image={{
+          src: VibeRacing,
+          alt: "vibe-racingの音声無線アプリ。ドライバーの「前との差は？」「燃料は足りる？」という質問に、エージェントが「前のItoまで0.6。毎周0.4詰めてる、2周で射程内。」のように答えている",
+          class: "object-left-top",
         }}
         links={[
+          {
+            href: "/posts/vibe-racing",
+            label: "紹介動画",
+          },
           {
             href: "https://github.com/r4ai/vibe-racing",
             label: "GitHub",
@@ -160,58 +162,6 @@ import { ProjectCard } from "./_components"
         links={[
           {
             href: "https://github.com/r4ai/remark-embed",
-            label: "GitHub",
-          },
-        ]}
-      />
-      <ProjectCard
-        class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
-        title="@r4ai/rehype-graphviz"
-        description="Markdown内のGraphvizで記述された図をレンダリングするプラグイン"
-        year="2024-2025"
-        links={[
-          {
-            href: "https://github.com/r4ai/rehype-graphviz",
-            label: "GitHub",
-          },
-        ]}
-      />
-      <ProjectCard
-        class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
-        title="Ao"
-        description="Wasmを出力するコンパイル型プログラミング言語"
-        year="2024-2025"
-        links={[
-          {
-            href: "/posts/ao-development",
-            label: "紹介スライド",
-          },
-          {
-            href: "https://github.com/ricora/ao",
-            label: "GitHub",
-          },
-        ]}
-      />
-      <ProjectCard
-        class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
-        title="typst-code-info"
-        description="Typstのコードブロックに、キャプションや行番号、Diffハイライト等の機能を追加するライブラリ"
-        year="2024"
-        links={[
-          {
-            href: "https://github.com/r4ai/typst-code-info",
-            label: "GitHub",
-          },
-        ]}
-      />
-      <ProjectCard
-        class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
-        title="ゆめみパスポート フロントエンド"
-        description="ゆめみパスポートのフロントエンドコーディング試験で作成した、都道府県別の総人口推移グラフ"
-        year="2024"
-        links={[
-          {
-            href: "https://github.com/r4ai/yumemi-passport-frontend",
             label: "GitHub",
           },
         ]}
@@ -250,6 +200,58 @@ import { ProjectCard } from "./_components"
       />
       <ProjectCard
         class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
+        title="@r4ai/rehype-graphviz"
+        description="Markdown内のGraphvizで記述された図をレンダリングするプラグイン"
+        year="2024-2025"
+        links={[
+          {
+            href: "https://github.com/r4ai/rehype-graphviz",
+            label: "GitHub",
+          },
+        ]}
+      />
+      <ProjectCard
+        class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
+        title="Ao"
+        description="Wasmを出力するコンパイル型プログラミング言語"
+        year="2024-2025"
+        links={[
+          {
+            href: "/posts/ao-development",
+            label: "紹介スライド",
+          },
+          {
+            href: "https://github.com/ricora/ao",
+            label: "GitHub",
+          },
+        ]}
+      />
+      <ProjectCard
+        class="col-span-6 row-span-1 md:col-span-3"
+        title="typst-code-info"
+        description="Typstのコードブロックに、キャプションや行番号、Diffハイライト等の機能を追加するライブラリ"
+        year="2024"
+        links={[
+          {
+            href: "https://github.com/r4ai/typst-code-info",
+            label: "GitHub",
+          },
+        ]}
+      />
+      <ProjectCard
+        class="col-span-6 row-span-1 md:col-span-3"
+        title="ゆめみパスポート フロントエンド"
+        description="ゆめみパスポートのフロントエンドコーディング試験で作成した、都道府県別の総人口推移グラフ"
+        year="2024"
+        links={[
+          {
+            href: "https://github.com/r4ai/yumemi-passport-frontend",
+            label: "GitHub",
+          },
+        ]}
+      />
+      <ProjectCard
+        class="col-span-6 row-span-1 md:col-span-3"
         title="BG - RS2 Bridge"
         description="Minecraft Mod。Building Gadget が Refined Storage 2 のネットワークに対してアイテム・流体を出し入れできるようにする"
         year="2026"
@@ -261,7 +263,7 @@ import { ProjectCard } from "./_components"
         ]}
       />
       <ProjectCard
-        class="col-span-6 row-span-1 md:col-span-3 xl:col-span-2"
+        class="col-span-6 row-span-1 md:col-span-3"
         title="vacuum"
         description="ビルド成果物や依存関係キャッシュを再帰的に削除する CLI ツール"
         year="2026"
