@@ -1,11 +1,6 @@
-import { Polymorphic, type PolymorphicProps } from "@kobalte/core"
-import {
-  type Component,
-  type ComponentProps,
-  type JSX,
-  splitProps,
-  type ValidComponent,
-} from "solid-js"
+import { Polymorphic, type PolymorphicProps } from "@kobalte/core/polymorphic"
+import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web"
+import { type Component, omit } from "solid-js"
 
 import { cn } from "@/lib/utils"
 
@@ -14,34 +9,35 @@ export type ImageProps = Omit<ComponentProps<"img">, "title"> & {
 }
 
 export const Image: Component<ImageProps> = (props) => {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
     "title",
     "decoding",
     "loading",
     "src",
     "srcset",
-    "children",
-  ])
+    "children"
+  )
   return (
     <figure class="grid justify-center space-y-2">
-      {(local.src || local.srcset) && (
+      {(props.src || props.srcset) && (
         <img
           class={cn(
             "mx-auto w-full max-w-(--breakpoint-lg) rounded-lg",
-            local.class
+            props.class
           )}
-          decoding={local.decoding ?? "async"}
-          loading={local.loading ?? "lazy"}
-          src={local.src}
-          srcset={local.srcset}
+          decoding={props.decoding ?? "async"}
+          loading={props.loading ?? "lazy"}
+          src={props.src}
+          srcset={props.srcset}
           {...rest}
         />
       )}
-      {local.children}
-      {local.title && (
+      {props.children}
+      {props.title && (
         <ImageCaption class="max-w-(--breakpoint-md)">
-          {local.title}
+          {props.title}
         </ImageCaption>
       )}
     </figure>
@@ -56,11 +52,11 @@ export type ImageCaptionProps<T extends ValidComponent = "figcaption"> =
 export const ImageCaption = <T extends ValidComponent = "figcaption">(
   props: ImageCaptionProps<T>
 ) => {
-  const [local, rest] = splitProps(props, ["class", "as"])
+  const rest = omit(props, "class", "as")
   return (
     <Polymorphic
-      as={local.as ?? "figcaption"}
-      class={cn("text-muted-foreground mx-auto w-fit italic", local.class)}
+      as={props.as ?? "figcaption"}
+      class={cn("text-muted-foreground mx-auto w-fit italic", props.class)}
       {...rest}
     />
   )
@@ -72,8 +68,8 @@ export type ImagePictureProps<T extends ValidComponent = "picture"> =
 export const ImagePicture = <T extends ValidComponent = "picture">(
   props: ImagePictureProps<T>
 ) => {
-  const [local, rest] = splitProps(props, ["as"])
-  return <Polymorphic as={local.as ?? "picture"} {...rest} />
+  const rest = omit(props, "as")
+  return <Polymorphic as={props.as ?? "picture"} {...rest} />
 }
 
 export type ImageSourceProps<T extends ValidComponent = "source"> =
@@ -82,6 +78,6 @@ export type ImageSourceProps<T extends ValidComponent = "source"> =
 export const ImageSource = <T extends ValidComponent = "source">(
   props: ImageSourceProps<T>
 ) => {
-  const [local, rest] = splitProps(props, ["as"])
-  return <Polymorphic as={local.as ?? "source"} {...rest} />
+  const rest = omit(props, "as")
+  return <Polymorphic as={props.as ?? "source"} {...rest} />
 }

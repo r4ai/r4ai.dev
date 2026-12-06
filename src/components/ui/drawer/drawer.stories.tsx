@@ -12,7 +12,7 @@ import {
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
-  DrawerLabel,
+  DrawerTitle,
   DrawerTrigger,
 } from "./drawer"
 
@@ -33,7 +33,7 @@ const meta = {
         <DrawerContent>
           <div class="mx-auto w-full max-w-sm">
             <DrawerHeader>
-              <DrawerLabel>Move Goal</DrawerLabel>
+              <DrawerTitle>Move Goal</DrawerTitle>
               <DrawerDescription>
                 Set your daily activity goal.
               </DrawerDescription>

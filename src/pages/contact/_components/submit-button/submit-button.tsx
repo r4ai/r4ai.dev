@@ -1,4 +1,4 @@
-import { type Component, splitProps } from "solid-js"
+import { type Component, omit } from "solid-js"
 
 import { Button, type ButtonProps } from "@/components/ui"
 import { cn } from "@/lib/utils"
@@ -8,11 +8,11 @@ export type SubmitButtonProps = ButtonProps & {
 }
 
 export const SubmitButton: Component<SubmitButtonProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "disabled", "submitting"])
+  const rest = omit(props, "class", "disabled", "submitting")
   return (
     <Button
-      disabled={local.disabled ?? local.submitting}
-      class={cn("w-full", local.class)}
+      disabled={props.disabled ?? props.submitting}
+      class={cn("w-full", props.class)}
       type="submit"
       {...rest}
     >

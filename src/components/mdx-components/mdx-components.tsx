@@ -1,5 +1,6 @@
-import { type ComponentProps, splitProps } from "solid-js"
-import { NoHydration } from "solid-js/web"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
+import { NoHydration } from "solid-js"
 
 import { CodeBlock, Image } from "@/components/mdx-components/astro-components"
 import {
@@ -72,11 +73,11 @@ export const components = {
       defaultFolded: "true" | "false"
     }
   ) => {
-    const [local, rest] = splitProps(props, ["isFoldable", "defaultFolded"])
+    const rest = omit(props, "isFoldable", "defaultFolded")
     return (
       <CalloutRoot
-        isFoldable={local.isFoldable === "true"}
-        defaultFolded={local.defaultFolded === "true"}
+        isFoldable={props.isFoldable === "true"}
+        defaultFolded={props.defaultFolded === "true"}
         {...rest}
       />
     )
@@ -86,16 +87,16 @@ export const components = {
       isFoldable: "true" | "false"
     }
   ) => {
-    const [local, rest] = splitProps(props, ["isFoldable"])
-    return <CalloutTitle isFoldable={local.isFoldable === "true"} {...rest} />
+    const rest = omit(props, "isFoldable")
+    return <CalloutTitle isFoldable={props.isFoldable === "true"} {...rest} />
   },
   "callout-body": (
     props: Omit<CalloutBodyProps, "isFoldable"> & {
       isFoldable: "true" | "false"
     }
   ) => {
-    const [local, rest] = splitProps(props, ["isFoldable"])
-    return <CalloutBody isFoldable={local.isFoldable === "true"} {...rest} />
+    const rest = omit(props, "isFoldable")
+    return <CalloutBody isFoldable={props.isFoldable === "true"} {...rest} />
   },
   "oembed-video": (props: OEmbedVideoProps) => (
     <NoHydration>

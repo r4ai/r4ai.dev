@@ -19,8 +19,9 @@ export const subscribeSystemColorSchemeChange = (
   onChange: (scheme: ResolvedColorScheme) => void
 ) => {
   if (isServer()) return undefined
+  // `prefers-color-scheme` is either light or dark, so one query sees every
+  // change. Listening to both would report each change twice.
   const darkMediaQuery = window.matchMedia(MEDIA_QUERY_PREFERS_DARK)
-  const lightMediaQuery = window.matchMedia(MEDIA_QUERY_PREFERS_LIGHT)
 
   const handleColorSchemeChange = () => {
     const systemColorScheme = getSystemColorScheme()
@@ -30,11 +31,9 @@ export const subscribeSystemColorSchemeChange = (
   }
 
   darkMediaQuery.addEventListener("change", handleColorSchemeChange)
-  lightMediaQuery.addEventListener("change", handleColorSchemeChange)
 
   return () => {
     darkMediaQuery.removeEventListener("change", handleColorSchemeChange)
-    lightMediaQuery.removeEventListener("change", handleColorSchemeChange)
   }
 }
 

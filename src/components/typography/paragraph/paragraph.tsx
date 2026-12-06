@@ -1,15 +1,16 @@
-import { type Component, type ComponentProps, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { type Component, omit } from "solid-js"
 
 import { cn } from "@/lib/utils"
 
 export type ParagraphProps = ComponentProps<"p">
 
 export const Paragraph: Component<ParagraphProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class"])
+  const rest = omit(props, "class")
 
   return (
     <p
-      class={cn("mx-auto max-w-(--breakpoint-md) leading-7", local.class)}
+      class={cn("mx-auto max-w-(--breakpoint-md) leading-7", props.class)}
       {...rest}
     />
   )

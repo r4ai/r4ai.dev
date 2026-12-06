@@ -1,5 +1,5 @@
 import { format } from "@formkit/tempo"
-import { splitProps } from "solid-js"
+import { omit } from "solid-js"
 
 import {
   Tooltip,
@@ -14,13 +14,13 @@ export type UpdatedAtProps = TooltipProps & {
 }
 
 export const UpdatedAt = (props: UpdatedAtProps) => {
-  const [local, rest] = splitProps(props, ["updatedAt"])
+  const rest = omit(props, "updatedAt")
 
   return (
     <Tooltip {...rest}>
       <TooltipTrigger class="flex flex-row items-center gap-1">
         <IconRefreshCcw />
-        <span>{format(local.updatedAt, "medium", "ja")}</span>
+        <span>{format(props.updatedAt, "medium", "ja")}</span>
       </TooltipTrigger>
       <TooltipContent class="font-bold">最終更新日</TooltipContent>
     </Tooltip>

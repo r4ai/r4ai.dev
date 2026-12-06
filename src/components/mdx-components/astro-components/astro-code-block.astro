@@ -1,7 +1,8 @@
 ---
 import { CodeBlock, type CodeBlockProps } from "@/components/typography"
 
-export type Props = CodeBlockProps
+// Astro reserves `slot`, and its type differs from Solid 2's attribute type.
+export type Props = Omit<CodeBlockProps, "slot">
 const props = Astro.props
 ---
 

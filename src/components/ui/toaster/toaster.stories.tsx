@@ -1,4 +1,4 @@
-import type { ComponentProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
 import { toast } from "solid-sonner"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
 

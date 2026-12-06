@@ -1,50 +1,45 @@
-import * as DrawerPrimitive from "@corvu/drawer"
-import type { ComponentProps, ParentProps, ValidComponent } from "solid-js"
-import { splitProps } from "solid-js"
+import * as DrawerPrimitive from "@kobalte/core/drawer"
+import type { PolymorphicProps } from "@kobalte/core/polymorphic"
+import type { ComponentProps, ValidComponent } from "@solidjs/web"
+import type { ParentProps } from "solid-js"
+import { omit } from "solid-js"
 
 import { cn } from "@/lib/utils"
 
-export type DrawerProps = DrawerPrimitive.RootProps
+export type DrawerProps = DrawerPrimitive.DrawerRootProps
 export const Drawer = DrawerPrimitive.Root
 
-export type DrawerTriggerProps = DrawerPrimitive.TriggerProps
+export type DrawerTriggerProps = DrawerPrimitive.DrawerTriggerProps
 export const DrawerTrigger = DrawerPrimitive.Trigger
 
-export type DrawerCloseProps = DrawerPrimitive.CloseProps
-export const DrawerClose = DrawerPrimitive.Close
+export type DrawerCloseProps = DrawerPrimitive.DrawerCloseButtonProps
+export const DrawerClose = DrawerPrimitive.CloseButton
 
-export type DrawerContentProps<T extends ValidComponent = "div"> = ParentProps<
-  DrawerPrimitive.ContentProps<T> & {
+export type DrawerContentProps = ParentProps<
+  DrawerPrimitive.DrawerContentProps & {
     class?: string
   }
 >
 
 export const DrawerContent = <T extends ValidComponent = "div">(
-  props: DrawerPrimitive.DynamicProps<T, DrawerContentProps<T>>
+  props: PolymorphicProps<T, DrawerContentProps>
 ) => {
-  const [local, rest] = splitProps(props as DrawerContentProps, [
-    "class",
-    "children",
-  ])
-  const ctx = DrawerPrimitive.useContext()
+  const typedProps = props as DrawerContentProps
+  const rest = omit(typedProps, "class", "children")
 
   return (
     <DrawerPrimitive.Portal>
-      <DrawerPrimitive.Overlay
-        class="fixed inset-0 z-50 data-transitioning:transition-colors data-transitioning:duration-200"
-        style={{
-          "background-color": `hsl(var(--background) / ${0.8 * ctx.openPercentage()})`,
-        }}
-      />
+      {/* The overlay's opacity follows the drawer's open percentage. */}
+      <DrawerPrimitive.Overlay class="bg-background/80 fixed inset-0 z-50 data-transitioning:transition-opacity data-transitioning:duration-200" />
       <DrawerPrimitive.Content
         class={cn(
           "bg-background fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-xl border after:absolute after:inset-x-0 after:top-full after:h-[50%] after:bg-inherit data-transitioning:transition-transform data-transitioning:duration-200 md:select-none",
-          local.class
+          typedProps.class
         )}
         {...rest}
       >
         <div class="bg-muted mx-auto mt-4 h-2 w-[100px] rounded-full" />
-        {local.children}
+        {typedProps.children}
       </DrawerPrimitive.Content>
     </DrawerPrimitive.Portal>
   )
@@ -53,11 +48,11 @@ export const DrawerContent = <T extends ValidComponent = "div">(
 export type DrawerHeaderProps = ComponentProps<"div">
 
 export const DrawerHeader = (props: DrawerHeaderProps) => {
-  const [local, rest] = splitProps(props, ["class"])
+  const rest = omit(props, "class")
 
   return (
     <div
-      class={cn("grid gap-1.5 p-4 text-center sm:text-left", local.class)}
+      class={cn("grid gap-1.5 p-4 text-center sm:text-left", props.class)}
       {...rest}
     />
   )
@@ -66,45 +61,47 @@ export const DrawerHeader = (props: DrawerHeaderProps) => {
 export type DrawerFooterProps = ComponentProps<"div">
 
 export const DrawerFooter = (props: DrawerFooterProps) => {
-  const [local, rest] = splitProps(props, ["class"])
+  const rest = omit(props, "class")
 
   return (
-    <div class={cn("mt-auto flex flex-col gap-2 p-4", local.class)} {...rest} />
+    <div class={cn("mt-auto flex flex-col gap-2 p-4", props.class)} {...rest} />
   )
 }
 
-export type DrawerLabelProps = DrawerPrimitive.LabelProps & {
+export type DrawerTitleProps = DrawerPrimitive.DrawerTitleProps & {
   class?: string
 }
 
-export const DrawerLabel = <T extends ValidComponent = "h2">(
-  props: DrawerPrimitive.DynamicProps<T, DrawerLabelProps>
+export const DrawerTitle = <T extends ValidComponent = "h2">(
+  props: PolymorphicProps<T, DrawerTitleProps>
 ) => {
-  const [local, rest] = splitProps(props as DrawerLabelProps, ["class"])
+  const typedProps = props as DrawerTitleProps
+  const rest = omit(typedProps, "class")
 
   return (
-    <DrawerPrimitive.Label
+    <DrawerPrimitive.Title
       class={cn(
         "text-lg leading-none font-semibold tracking-tight",
-        local.class
+        typedProps.class
       )}
       {...rest}
     />
   )
 }
 
-export type DrawerDescriptionProps = DrawerPrimitive.DescriptionProps & {
+export type DrawerDescriptionProps = DrawerPrimitive.DrawerDescriptionProps & {
   class?: string
 }
 
 export const DrawerDescription = <T extends ValidComponent = "p">(
-  props: DrawerPrimitive.DynamicProps<T, DrawerDescriptionProps>
+  props: PolymorphicProps<T, DrawerDescriptionProps>
 ) => {
-  const [local, rest] = splitProps(props as DrawerDescriptionProps, ["class"])
+  const typedProps = props as DrawerDescriptionProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DrawerPrimitive.Description
-      class={cn("text-muted-foreground text-sm", local.class)}
+      class={cn("text-muted-foreground text-sm", typedProps.class)}
       {...rest}
     />
   )

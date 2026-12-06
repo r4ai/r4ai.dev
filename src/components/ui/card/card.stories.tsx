@@ -1,4 +1,5 @@
-import { type ComponentProps, For } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { For } from "solid-js"
 import type { Meta, StoryObj } from "storybook-solidjs-vite"
 
 import {

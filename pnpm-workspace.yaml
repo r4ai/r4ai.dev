@@ -21,3 +21,8 @@ allowBuilds:
   esbuild: true
   lefthook: true
   sharp: true
+permissions:
+  "@solidjs/web":
+    skills: false
+  solid-js:
+    skills: false

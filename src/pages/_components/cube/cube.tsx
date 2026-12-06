@@ -1,9 +1,5 @@
-import {
-  type Component,
-  type ComponentProps,
-  onMount,
-  splitProps,
-} from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { type Component, omit, onSettled } from "solid-js"
 import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/Addons.js"
 
@@ -64,7 +60,7 @@ const setupCamera = () => {
 }
 
 export const Cube: Component<CubeProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class"])
+  const rest = omit(props, "class")
   let ref: HTMLDivElement | undefined
 
   // Set up scene
@@ -76,7 +72,7 @@ export const Cube: Component<CubeProps> = (props) => {
   // Set up renderer
   const renderer = new THREE.WebGLRenderer({ alpha: true })
 
-  onMount(() => {
+  onSettled(() => {
     const element = ref
     if (!element) return
 
@@ -105,7 +101,7 @@ export const Cube: Component<CubeProps> = (props) => {
 
   return (
     <div
-      class={cn("*:bg-background aspect-square", local.class)}
+      class={cn("*:bg-background aspect-square", props.class)}
       ref={(element) => {
         ref = element
       }}

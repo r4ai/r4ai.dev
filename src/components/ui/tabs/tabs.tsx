@@ -7,8 +7,9 @@ import type {
   TabsTriggerProps as TabsPrimitiveTriggerProps,
 } from "@kobalte/core/tabs"
 import { Tabs as TabsPrimitive } from "@kobalte/core/tabs"
-import type { ValidComponent, VoidProps } from "solid-js"
-import { splitProps } from "solid-js"
+import type { ValidComponent } from "@solidjs/web"
+import type { VoidProps } from "solid-js"
+import { omit } from "solid-js"
 import { tv, type VariantProps } from "tailwind-variants"
 
 import { cn } from "@/lib/utils"
@@ -21,11 +22,12 @@ export type TabsProps<T extends ValidComponent = "div"> = PolymorphicProps<
 >
 
 export const Tabs = <T extends ValidComponent = "div">(props: TabsProps<T>) => {
-  const [local, rest] = splitProps(props as TabsProps, ["class"])
+  const typedProps = props as TabsProps
+  const rest = omit(typedProps, "class")
 
   return (
     <TabsPrimitive
-      class={cn("w-full data-[orientation=vertical]:flex", local.class)}
+      class={cn("w-full data-[orientation=vertical]:flex", typedProps.class)}
       {...rest}
     />
   )
@@ -41,13 +43,14 @@ export type TabsListProps<T extends ValidComponent = "div"> = PolymorphicProps<
 export const TabsList = <T extends ValidComponent = "div">(
   props: TabsListProps<T>
 ) => {
-  const [local, rest] = splitProps(props as TabsListProps, ["class"])
+  const typedProps = props as TabsListProps
+  const rest = omit(typedProps, "class")
 
   return (
     <TabsPrimitive.List
       class={cn(
         "bg-muted text-muted-foreground relative flex w-full rounded-lg p-1 data-[orientation=horizontal]:items-center data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
-        local.class
+        typedProps.class
       )}
       {...rest}
     />
@@ -65,13 +68,14 @@ export type TabsContentProps<T extends ValidComponent = "div"> =
 export const TabsContent = <T extends ValidComponent = "div">(
   props: TabsContentProps<T>
 ) => {
-  const [local, rest] = splitProps(props as TabsContentProps, ["class"])
+  const typedProps = props as TabsContentProps
+  const rest = omit(typedProps, "class")
 
   return (
     <TabsPrimitive.Content
       class={cn(
         "focus-visible:ring-ring focus-visible:ring-offset-background transition-shadow duration-200 focus-visible:ring-[1.5px] focus-visible:ring-offset-2 focus-visible:outline-hidden data-[orientation=horizontal]:mt-2 data-[orientation=vertical]:ml-2",
-        local.class
+        typedProps.class
       )}
       {...rest}
     />
@@ -89,13 +93,14 @@ export type TabsTriggerProps<T extends ValidComponent = "button"> =
 export const TabsTrigger = <T extends ValidComponent = "button">(
   props: TabsTriggerProps<T>
 ) => {
-  const [local, rest] = splitProps(props as TabsTriggerProps, ["class"])
+  const typedProps = props as TabsTriggerProps
+  const rest = omit(typedProps, "class")
 
   return (
     <TabsPrimitive.Trigger
       class={cn(
         "peer data-selected:text-foreground relative z-10 inline-flex h-7 w-full items-center justify-center rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap outline-hidden transition-colors disabled:pointer-events-none disabled:opacity-50",
-        local.class
+        typedProps.class
       )}
       {...rest}
     />
@@ -131,14 +136,15 @@ export type TabsIndicatorProps<T extends ValidComponent = "div"> =
 export const TabsIndicator = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, TabsIndicatorProps<T>>
 ) => {
-  const [local, rest] = splitProps(props as TabsIndicatorProps, [
-    "class",
-    "variant",
-  ])
+  const typedProps = props as TabsIndicatorProps
+  const rest = omit(typedProps, "class", "variant")
 
   return (
     <TabsPrimitive.Indicator
-      class={cn(tabsIndicatorVariants({ variant: local.variant }), local.class)}
+      class={cn(
+        tabsIndicatorVariants({ variant: typedProps.variant }),
+        typedProps.class
+      )}
       {...rest}
     />
   )

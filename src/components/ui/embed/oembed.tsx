@@ -1,5 +1,5 @@
-import { type Component, createResource, Match, Switch } from "solid-js"
-import { NoHydration } from "solid-js/web"
+import { type Component, createMemo, Match, Switch } from "solid-js"
+import { NoHydration } from "solid-js"
 
 import { Link, Paragraph } from "@/components/typography"
 
@@ -28,7 +28,10 @@ export type OEmbedProps = {
 }
 
 const OEmbedInternal: Component<OEmbedProps> = (props) => {
-  const [oEmbed] = createResource(async () => {
+  // Async memos are awaited by Astro's Solid renderer before the HTML is sent.
+  const oEmbed = createMemo(async () => {
+    // Read props before the first await so the memo tracks them.
+    const url = new URL(props.url)
     const { transformerOEmbed } =
       await import("@r4ai/remark-embed/transformers/oembed")
     const transformer = transformerOEmbed({
@@ -49,8 +52,6 @@ const OEmbedInternal: Component<OEmbedProps> = (props) => {
         children: [],
       }),
     })
-
-    const url = new URL(props.url)
 
     try {
       const matched = await call(transformer.match, url)

@@ -1,12 +1,13 @@
-import { type Component, type ComponentProps, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { type Component, omit } from "solid-js"
 
 import { cn } from "@/lib/utils"
 
 export type SeparatorProps = ComponentProps<"hr">
 
 export const Separator: Component<SeparatorProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class"])
+  const rest = omit(props, "class")
   return (
-    <hr class={cn("mx-auto max-w-(--breakpoint-md)", local.class)} {...rest} />
+    <hr class={cn("mx-auto max-w-(--breakpoint-md)", props.class)} {...rest} />
   )
 }

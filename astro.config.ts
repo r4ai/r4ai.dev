@@ -45,12 +45,7 @@ export default defineConfig({
   },
   vite: {
     resolve: {
-      noExternal: [
-        /^@corvu\//,
-        /^@kobalte\//,
-        /^@modular-forms\/solid(?:\/|$)/,
-        /^solid-(?!js(?:\/|$))/,
-      ],
+      noExternal: [/^@formisch\//, /^@kobalte\//, /^solid-(?!js(?:\/|$))/],
     },
     plugins: [
       tailwindcss(),

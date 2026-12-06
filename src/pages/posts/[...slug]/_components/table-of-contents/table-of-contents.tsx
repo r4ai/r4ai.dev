@@ -1,13 +1,13 @@
+import type { ComponentProps } from "@solidjs/web"
 import type { MarkdownHeading } from "astro"
 import {
   type Component,
-  type ComponentProps,
   createMemo,
   createSignal,
   For,
-  onMount,
+  omit,
+  onSettled,
   type Setter,
-  splitProps,
 } from "solid-js"
 import { tv } from "tailwind-variants"
 
@@ -49,22 +49,22 @@ export type TableOfContentsProps = ComponentProps<"div"> & {
 }
 
 export const TableOfContents: Component<TableOfContentsProps> = (props) => {
-  const [local, rest] = splitProps(props, ["headings", "class"])
+  const rest = omit(props, "headings", "class")
   const { root, heading, list, listItem } = tableOfContents()
 
   const [activeId, setActiveId] = createSignal<string | null>(null)
 
   const minDepth = createMemo(() =>
-    Math.min(...local.headings.map((heading) => heading.depth))
+    Math.min(...props.headings.map((heading) => heading.depth))
   )
 
-  onMount(() => initIntersectionObserver(setActiveId))
+  onSettled(() => initIntersectionObserver(setActiveId))
 
   return (
-    <div class={root({ class: local.class })} {...rest}>
+    <div class={root({ class: props.class })} {...rest}>
       <div class={heading()}>目次</div>
       <ul class={list()}>
-        <For each={local.headings}>
+        <For each={props.headings}>
           {(heading) => (
             <li>
               <a

@@ -1,5 +1,7 @@
-import { renderHook, waitFor } from "@solidjs/testing-library"
+// @vitest-environment happy-dom
+import { render } from "@solidjs/web"
 import * as fc from "fast-check"
+import { flush } from "solid-js"
 import { afterEach, describe, expect, test, vi } from "vitest"
 import MatchMediaMock from "vitest-matchmedia-mock"
 
@@ -12,8 +14,59 @@ import {
 } from "../utils/color-scheme"
 import { useColorScheme } from "./use-color-scheme"
 
+/**
+ * Renders `useColorScheme` inside a `ColorSchemeProvider` and flushes pending
+ * effects after every state change, so assertions observe settled state.
+ * Only one instance is kept mounted at a time.
+ */
+let disposeCurrent: (() => void) | undefined
+
+const renderUseColorScheme = (options: { withProvider?: boolean } = {}) => {
+  const { withProvider = true } = options
+  let hook: ReturnType<typeof useColorScheme> | undefined
+  const Probe = () => {
+    hook = useColorScheme()
+    return null
+  }
+  disposeCurrent?.()
+  disposeCurrent = undefined
+  const container = document.createElement("div")
+  const dispose = render(
+    () =>
+      withProvider ? (
+        <ColorSchemeProvider>
+          <Probe />
+        </ColorSchemeProvider>
+      ) : (
+        <Probe />
+      ),
+    container
+  )
+  disposeCurrent = dispose
+  flush()
+  if (!hook) throw new Error("useColorScheme did not run")
+  const { colorScheme, resolvedColorScheme, setColorScheme } = hook
+  const result = {
+    colorScheme,
+    resolvedColorScheme,
+    setColorScheme: (value: Parameters<typeof setColorScheme>[0]) => {
+      setColorScheme(value)
+      flush()
+    },
+  }
+  return { result }
+}
+
+/** Switches the mocked media query and flushes the resulting effects. */
+const setMediaQuery = (matchMediaMock: MatchMediaMock, query: string) => {
+  matchMediaMock.useMediaQuery(query)
+  flush()
+}
+
 describe(useColorScheme.name, () => {
   afterEach(() => {
+    disposeCurrent?.()
+    disposeCurrent = undefined
     vi.resetAllMocks()
     localStorage.clear()
   })
@@ -21,7 +74,7 @@ describe(useColorScheme.name, () => {
   test("ColorSchemeProviderの外でuseColorSchemeを呼び出すとエラーが発生すること", () => {
     console.error = vi.fn()
     expect(() => {
-      renderHook(() => useColorScheme())
+      renderUseColorScheme({ withProvider: false })
     }).toThrow()
   })
 
@@ -29,14 +82,13 @@ describe(useColorScheme.name, () => {
     const matchMediaMock = new MatchMediaMock()
 
     for (const systemColorScheme of ["light", "dark"] as const) {
-      matchMediaMock.useMediaQuery(
+      setMediaQuery(
+        matchMediaMock,
         systemColorScheme === "dark"
           ? MEDIA_QUERY_PREFERS_DARK
           : MEDIA_QUERY_PREFERS_LIGHT
       )
-      const { result } = renderHook(() => useColorScheme(), {
-        wrapper: ColorSchemeProvider,
-      })
+      const { result } = renderUseColorScheme()
       expect(result.colorScheme()).toBe("system")
       expect(result.resolvedColorScheme()).toBe(systemColorScheme)
       expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe(
@@ -77,15 +129,14 @@ describe(useColorScheme.name, () => {
     const matchMediaMock = new MatchMediaMock()
     for (const colorScheme of ["light", "dark", "system"] as const) {
       for (const systemColorScheme of ["light", "dark"] as const) {
-        matchMediaMock.useMediaQuery(
+        setMediaQuery(
+          matchMediaMock,
           systemColorScheme === "dark"
             ? MEDIA_QUERY_PREFERS_DARK
             : MEDIA_QUERY_PREFERS_LIGHT
         )
         localStorage.setItem(LOCAL_STORAGE_KEY_COLOR_SCHEME, colorScheme)
-        const { result } = renderHook(() => useColorScheme(), {
-          wrapper: ColorSchemeProvider,
-        })
+        const { result } = renderUseColorScheme()
         expect(result.colorScheme()).toBe(colorScheme)
         expect(result.resolvedColorScheme()).toBe(
           resolveColorScheme(colorScheme)
@@ -101,29 +152,26 @@ describe(useColorScheme.name, () => {
     matchMediaMock.destroy()
   })
 
-  test("system-color-schemeが変更された時に、resolvedColorSchemeを更新すること", async () => {
+  test("system-color-schemeが変更された時に、resolvedColorSchemeを更新すること", () => {
     const matchMediaMock = new MatchMediaMock()
     for (const systemColorScheme of ["light", "dark"] as const) {
-      matchMediaMock.useMediaQuery(
+      setMediaQuery(
+        matchMediaMock,
         systemColorScheme === "dark"
           ? MEDIA_QUERY_PREFERS_DARK
           : MEDIA_QUERY_PREFERS_LIGHT
       )
-      const { result } = renderHook(() => useColorScheme(), {
-        wrapper: ColorSchemeProvider,
-      })
-      await waitFor(() => {
-        expect(result.colorScheme()).toBe("system")
-        expect(result.resolvedColorScheme()).toBe(systemColorScheme)
-        expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe(
-          "system"
-        )
-        expect(document.documentElement.dataset.colorScheme).toBe(
-          systemColorScheme
-        )
-      })
+      const { result } = renderUseColorScheme()
+      expect(result.colorScheme()).toBe("system")
+      expect(result.resolvedColorScheme()).toBe(systemColorScheme)
+      expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe(
+        "system"
+      )
+      expect(document.documentElement.dataset.colorScheme).toBe(
+        systemColorScheme
+      )
 
-      matchMediaMock.useMediaQuery(MEDIA_QUERY_PREFERS_LIGHT)
+      setMediaQuery(matchMediaMock, MEDIA_QUERY_PREFERS_LIGHT)
       expect(result.colorScheme()).toBe("system")
       expect(result.resolvedColorScheme()).toBe("light")
       expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe(
@@ -131,7 +179,7 @@ describe(useColorScheme.name, () => {
       )
       expect(document.documentElement.dataset.colorScheme).toBe("light")
 
-      matchMediaMock.useMediaQuery(MEDIA_QUERY_PREFERS_DARK)
+      setMediaQuery(matchMediaMock, MEDIA_QUERY_PREFERS_DARK)
       expect(result.colorScheme()).toBe("system")
       expect(result.resolvedColorScheme()).toBe("dark")
       expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe(
@@ -145,7 +193,7 @@ describe(useColorScheme.name, () => {
       expect(result.resolvedColorScheme()).toBe("dark")
       expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe("dark")
       expect(document.documentElement.dataset.colorScheme).toBe("dark")
-      matchMediaMock.useMediaQuery(MEDIA_QUERY_PREFERS_LIGHT)
+      setMediaQuery(matchMediaMock, MEDIA_QUERY_PREFERS_LIGHT)
       expect(result.colorScheme()).toBe("dark")
       expect(result.resolvedColorScheme()).toBe("dark")
       expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe("dark")
@@ -157,7 +205,7 @@ describe(useColorScheme.name, () => {
       expect(result.resolvedColorScheme()).toBe("light")
       expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe("light")
       expect(document.documentElement.dataset.colorScheme).toBe("light")
-      matchMediaMock.useMediaQuery(MEDIA_QUERY_PREFERS_DARK)
+      setMediaQuery(matchMediaMock, MEDIA_QUERY_PREFERS_DARK)
       expect(result.colorScheme()).toBe("light")
       expect(result.resolvedColorScheme()).toBe("light")
       expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe("light")
@@ -174,10 +222,8 @@ describe(useColorScheme.name, () => {
     ] as const
     const predicate = (systemColorScheme: string) => {
       const matchMediaMock = new MatchMediaMock()
-      matchMediaMock.useMediaQuery(MEDIA_QUERY_PREFERS_LIGHT)
-      const { result } = renderHook(() => useColorScheme(), {
-        wrapper: ColorSchemeProvider,
-      })
+      setMediaQuery(matchMediaMock, MEDIA_QUERY_PREFERS_LIGHT)
+      const { result } = renderUseColorScheme()
       expect(result.colorScheme()).toBe("system")
       expect(result.resolvedColorScheme()).toBe("light")
       expect(localStorage.getItem(LOCAL_STORAGE_KEY_COLOR_SCHEME)).toBe(
@@ -185,7 +231,8 @@ describe(useColorScheme.name, () => {
       )
       expect(document.documentElement.dataset.colorScheme).toBe("light")
 
-      matchMediaMock.useMediaQuery(
+      setMediaQuery(
+        matchMediaMock,
         `(prefers-color-scheme: ${systemColorScheme})`
       )
       expect(result.colorScheme()).toBe("system")
