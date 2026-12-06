@@ -8,7 +8,7 @@ export type Props = HTMLAttributes<"header">
 const props = Astro.props
 ---
 
-<header class="sticky top-4 z-30 [view-transition-name:site-header]" {...props}>
+<header class="sticky top-4 z-30" {...props}>
   <HeaderDesktop {...props} />
   <HeaderMobile {...props} />
 </header>
