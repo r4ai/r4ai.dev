@@ -23,10 +23,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Node.js
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        env:
-          MISE_NODE_COREPACK: true
+      - name: Setup tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: "2026.12.0"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Format
@@ -39,10 +39,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Node.js
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        env:
-          MISE_NODE_COREPACK: true
+      - name: Setup tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: "2026.12.0"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Lint
@@ -56,10 +56,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Node.js
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        env:
-          MISE_NODE_COREPACK: true
+      - name: Setup tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: "2026.12.0"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Test CI safeguards
@@ -91,10 +91,10 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .vrt/base
           persist-credentials: false
-      - name: Setup Node.js
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        env:
-          MISE_NODE_COREPACK: true
+      - name: Setup tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: "2026.12.0"
       - name: Install pull request dependencies
         run: pnpm install --frozen-lockfile
       - name: Test VRT support
@@ -133,7 +133,7 @@ jobs:
         run: pnpm run test:vrt:update
       - name: Upload visual regression report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: storybook-vrt-report
           path: |

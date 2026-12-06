@@ -16,6 +16,8 @@ export const defaultPagefindPluginOptions = {
   site: "dist",
 } as const satisfies PagefindPluginOptions
 
+const resolvedVirtualModuleId = "\0pagefind-js"
+
 export const pagefindPlugin = (
   options: PagefindPluginOptions = defaultPagefindPluginOptions
 ): Plugin => {
@@ -38,14 +40,18 @@ export const pagefindPlugin = (
     configResolved(resolvedConfig) {
       config = resolvedConfig
     },
+    // `pagefind-js` resolves to a virtual module that re-exports the Pagefind
+    // bundle. The `\0` prefix keeps other plugins (such as the Solid plugin,
+    // which emits dynamically imported `.js` modules as lazy chunks) from
+    // treating the external bundle as a source file.
     resolveId(id) {
-      if (id === "pagefind-js") {
-        if (isBuild) {
-          return "/pagefind/pagefind.js"
-        }
-        return pagefindJsPath()
-      }
+      if (id === "pagefind-js") return resolvedVirtualModuleId
       return undefined
+    },
+    load(id) {
+      if (id !== resolvedVirtualModuleId) return undefined
+      const source = isBuild ? "/pagefind/pagefind.js" : pagefindJsPath()
+      return `export * from ${JSON.stringify(source)}`
     },
     configureServer() {
       if (!existsSync(pagefindJsPath())) {

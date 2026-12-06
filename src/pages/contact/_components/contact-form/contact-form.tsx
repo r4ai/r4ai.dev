@@ -1,9 +1,10 @@
 import {
   createForm,
+  Field,
+  Form,
   reset,
   type SubmitHandler,
-  valiForm,
-} from "@modular-forms/solid"
+} from "@formisch/solid/v2"
 import { toast } from "solid-sonner"
 import * as v from "valibot"
 
@@ -33,7 +34,7 @@ const ContactFormSchema = v.object({
   message: v.pipe(v.string(), v.nonEmpty("Please enter a message")),
 })
 
-type ContactForm = v.InferInput<typeof ContactFormSchema>
+type ContactForm = v.InferOutput<typeof ContactFormSchema>
 
 const openEmail = (values: ContactForm) => {
   const url = `mailto:r4ai.dev@gmail.com?subject=${encodeURIComponent(values.title)}&body=${encodeURIComponent(values.message)}`
@@ -41,11 +42,11 @@ const openEmail = (values: ContactForm) => {
 }
 
 export const ContactForm = () => {
-  const [contactForm, { Form, Field }] = createForm<ContactForm>({
-    validate: valiForm(ContactFormSchema),
-  })
+  const contactForm = createForm({ schema: ContactFormSchema })
 
-  const handleSubmit: SubmitHandler<ContactForm> = async (values) => {
+  const handleSubmit: SubmitHandler<typeof ContactFormSchema> = async (
+    values
+  ) => {
     try {
       const response = await fetch("https://api.r4ai.dev/sendmail", {
         method: "POST",
@@ -84,56 +85,69 @@ export const ContactForm = () => {
   }
 
   return (
-    <Form class="space-y-6" onSubmit={handleSubmit}>
-      <Field name="name">
-        {(field, props) => (
-          <TextFieldRoot validationState={field.error ? "invalid" : "valid"}>
+    <Form of={contactForm} class="space-y-6" onSubmit={handleSubmit}>
+      <Field of={contactForm} path={["name"]}>
+        {(field) => (
+          <TextFieldRoot validationState={field.errors ? "invalid" : "valid"}>
             <TextFieldLabel>Name</TextFieldLabel>
             <TextField
-              {...props}
+              {...field.props}
+              value={field.input}
               type="text"
               autocomplete="name"
               placeholder="山田 太郎"
               required
             />
-            <TextFieldErrorMessage>{field.error}</TextFieldErrorMessage>
+            <TextFieldErrorMessage>{field.errors?.[0]}</TextFieldErrorMessage>
           </TextFieldRoot>
         )}
       </Field>
-      <Field name="email">
-        {(field, props) => (
-          <TextFieldRoot validationState={field.error ? "invalid" : "valid"}>
+      <Field of={contactForm} path={["email"]}>
+        {(field) => (
+          <TextFieldRoot validationState={field.errors ? "invalid" : "valid"}>
             <TextFieldLabel>Email</TextFieldLabel>
             <TextField
-              {...props}
+              {...field.props}
+              value={field.input}
               type="email"
               autocomplete="email"
               placeholder="hello@example.com"
               required
             />
-            <TextFieldErrorMessage>{field.error}</TextFieldErrorMessage>
+            <TextFieldErrorMessage>{field.errors?.[0]}</TextFieldErrorMessage>
           </TextFieldRoot>
         )}
       </Field>
-      <Field name="title">
-        {(field, props) => (
-          <TextFieldRoot validationState={field.error ? "invalid" : "valid"}>
+      <Field of={contactForm} path={["title"]}>
+        {(field) => (
+          <TextFieldRoot validationState={field.errors ? "invalid" : "valid"}>
             <TextFieldLabel>Title</TextFieldLabel>
-            <TextField {...props} type="text" placeholder="件名" required />
-            <TextFieldErrorMessage>{field.error}</TextFieldErrorMessage>
+            <TextField
+              {...field.props}
+              value={field.input}
+              type="text"
+              placeholder="件名"
+              required
+            />
+            <TextFieldErrorMessage>{field.errors?.[0]}</TextFieldErrorMessage>
           </TextFieldRoot>
         )}
       </Field>
-      <Field name="message">
-        {(field, props) => (
-          <TextFieldRoot validationState={field.error ? "invalid" : "valid"}>
+      <Field of={contactForm} path={["message"]}>
+        {(field) => (
+          <TextFieldRoot validationState={field.errors ? "invalid" : "valid"}>
             <TextFieldLabel>Message</TextFieldLabel>
-            <TextArea {...props} placeholder="本文" required />
-            <TextFieldErrorMessage>{field.error}</TextFieldErrorMessage>
+            <TextArea
+              {...field.props}
+              value={field.input}
+              placeholder="本文"
+              required
+            />
+            <TextFieldErrorMessage>{field.errors?.[0]}</TextFieldErrorMessage>
           </TextFieldRoot>
         )}
       </Field>
-      <SubmitButton submitting={contactForm.submitting} />
+      <SubmitButton submitting={contactForm.isSubmitting} />
     </Form>
   )
 }

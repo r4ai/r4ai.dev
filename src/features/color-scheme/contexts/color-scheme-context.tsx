@@ -1,12 +1,12 @@
+import type { JSX } from "@solidjs/web"
 import {
   type Accessor,
   type Component,
   createContext,
   createEffect,
   createSignal,
-  type JSX,
-  mergeProps,
-  onMount,
+  merge,
+  onSettled,
   type Setter,
 } from "solid-js"
 
@@ -26,9 +26,8 @@ export type ColorSchemeContext = {
   setResolvedColorScheme: Setter<ResolvedColorScheme>
 }
 
-export const ColorSchemeContext = createContext<ColorSchemeContext | undefined>(
-  undefined
-)
+// Default-less: useContext throws ContextNotFoundError outside a provider.
+export const ColorSchemeContext = createContext<ColorSchemeContext>()
 
 export type ColorSchemeProviderProps = {
   /**
@@ -41,29 +40,26 @@ export type ColorSchemeProviderProps = {
 export const ColorSchemeProvider: Component<ColorSchemeProviderProps> = (
   _props
 ) => {
-  const props: Required<ColorSchemeProviderProps> = mergeProps(
+  const props: Required<ColorSchemeProviderProps> = merge(
     {
       initialColorScheme: "system",
     } as const,
     _props
   )
   const [colorScheme, setColorScheme] = createSignal<ColorScheme>(
-    props.initialColorScheme
+    () => props.initialColorScheme
   )
   const [resolvedColorScheme, setResolvedColorScheme] =
     createSignal<ResolvedColorScheme>("light")
 
-  onMount(() => {
+  onSettled(() => {
     // localStorageにcolor-schemeが保存されている場合はその値を読み込む
-    const storedColorScheme = loadColorScheme()
-    if (storedColorScheme != null) {
-      setColorScheme(storedColorScheme)
-    }
+    const initialColorScheme = loadColorScheme() ?? colorScheme()
+    setColorScheme(initialColorScheme)
+    saveColorScheme(initialColorScheme)
 
     // 初期値のcolor-schemeを解決してresolvedColorSchemeに保存する
-    setResolvedColorScheme(
-      resolveColorScheme(storedColorScheme ?? colorScheme()) ?? "light"
-    )
+    setResolvedColorScheme(resolveColorScheme(initialColorScheme) ?? "light")
 
     // color-schemeがsystemでsystem-color-schemeが変更されたときに、resolvedColorSchemeを更新する
     const unsubscribe = subscribeSystemColorSchemeChange(
@@ -77,18 +73,27 @@ export const ColorSchemeProvider: Component<ColorSchemeProviderProps> = (
   })
 
   // color-schemeが変更されたときに、localStorageに保存し、resolvedColorSchemeを更新する
-  createEffect(() => {
-    saveColorScheme(colorScheme())
-    setResolvedColorScheme((prev) => resolveColorScheme(colorScheme()) ?? prev)
-  })
+  createEffect(
+    () => colorScheme(),
+    (colorScheme) => {
+      saveColorScheme(colorScheme)
+      setResolvedColorScheme((prev) => resolveColorScheme(colorScheme) ?? prev)
+    },
+    // The initial value is persisted in onSettled after reading localStorage;
+    // running now would overwrite the stored value with the default.
+    { defer: true }
+  )
 
   // resolvedColorSchemeが変更されたときに、root要素に対してdata-color-scheme属性を設定する
-  createEffect(() => {
-    document.documentElement.dataset.colorScheme = resolvedColorScheme()
-  })
+  createEffect(
+    () => resolvedColorScheme(),
+    (resolvedColorScheme) => {
+      document.documentElement.dataset.colorScheme = resolvedColorScheme
+    }
+  )
 
   return (
-    <ColorSchemeContext.Provider
+    <ColorSchemeContext
       value={{
         colorScheme,
         resolvedColorScheme,
@@ -97,6 +102,6 @@ export const ColorSchemeProvider: Component<ColorSchemeProviderProps> = (
       }}
     >
       {props.children}
-    </ColorSchemeContext.Provider>
+    </ColorSchemeContext>
   )
 }

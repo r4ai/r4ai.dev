@@ -1,5 +1,5 @@
 import type { LinkInfo } from "@r4ai/remark-embed/transformers/link-card"
-import { type Component, createMemo, splitProps } from "solid-js"
+import { type Component, createMemo, omit } from "solid-js"
 
 import { cn } from "@/lib/utils"
 
@@ -12,7 +12,7 @@ export type LinkCardProps = {
 export const LinkCard: Component<LinkCardProps> = (props) => {
   const og = createMemo(() => {
     if (props.og) return JSON.parse(props.og) as LinkInfo
-    const [, og] = splitProps(props, ["og", "shouldInvertIcon"])
+    const og = omit(props, "og", "shouldInvertIcon")
     return og as LinkInfo
   })
 

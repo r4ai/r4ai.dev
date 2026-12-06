@@ -1,8 +1,8 @@
 import * as DropdownMenuPrimitive from "@kobalte/core/dropdown-menu"
 import type { PolymorphicProps } from "@kobalte/core/polymorphic"
-import { mergeDefaultProps } from "@kobalte/utils"
-import type { ComponentProps, ParentProps, Ref, ValidComponent } from "solid-js"
-import { splitProps } from "solid-js"
+import type { ComponentProps, ValidComponent } from "@solidjs/web"
+import type { ParentProps, Ref } from "solid-js"
+import { merge, omit } from "solid-js"
 
 import { cn } from "@/lib/utils"
 
@@ -14,9 +14,9 @@ export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
 export const DropdownMenu = (
   props: DropdownMenuPrimitive.DropdownMenuRootProps
 ) => {
-  const merge = mergeDefaultProps({ gutter: 4 }, props)
+  const merged = merge({ gutter: 4 }, props)
 
-  return <DropdownMenuPrimitive.Root {...merge} />
+  return <DropdownMenuPrimitive.Root {...merged} />
 }
 
 type DropdownMenuContentProps =
@@ -27,14 +27,15 @@ type DropdownMenuContentProps =
 export const DropdownMenuContent = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuContentProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuContentProps, ["class"])
+  const typedProps = props as DropdownMenuContentProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         class={cn(
           "min-w-8rem focus-visible:ring-1.5 bg-popover text-popover-foreground focus-visible:ring-ring data-expanded:animate-in data-closed:animate-out data-closed:fade-out-0 data-expanded:fade-in-0 data-closed:zoom-out-95 data-expanded:zoom-in-95 z-50 overflow-hidden rounded-md border p-1 shadow-md transition-shadow focus-visible:outline-hidden",
-          local.class
+          typedProps.class
         )}
         {...rest}
       />
@@ -50,17 +51,15 @@ type DropdownMenuItemProps = DropdownMenuPrimitive.DropdownMenuItemProps & {
 export const DropdownMenuItem = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuItemProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuItemProps, [
-    "class",
-    "inset",
-  ])
+  const typedProps = props as DropdownMenuItemProps
+  const rest = omit(typedProps, "class", "inset")
 
   return (
     <DropdownMenuPrimitive.Item
       class={cn(
         "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors select-none data-disabled:pointer-events-none data-disabled:opacity-50",
-        local.inset && "pl-8",
-        local.class
+        typedProps.inset && "pl-8",
+        typedProps.class
       )}
       {...rest}
     />
@@ -75,14 +74,13 @@ type DropdownMenuGroupLabelProps =
 export const DropdownMenuGroupLabel = <T extends ValidComponent = "span">(
   props: PolymorphicProps<T, DropdownMenuGroupLabelProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuGroupLabelProps, [
-    "class",
-  ])
+  const typedProps = props as DropdownMenuGroupLabelProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DropdownMenuPrimitive.GroupLabel
       as="div"
-      class={cn("px-2 py-1.5 text-sm font-semibold", local.class)}
+      class={cn("px-2 py-1.5 text-sm font-semibold", typedProps.class)}
       {...rest}
     />
   )
@@ -97,14 +95,13 @@ type DropdownMenuItemLabelProps =
 export const DropdownMenuItemLabel = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuItemLabelProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuItemLabelProps, [
-    "class",
-  ])
+  const typedProps = props as DropdownMenuItemLabelProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DropdownMenuPrimitive.ItemLabel
       as="div"
-      class={cn("px-2 py-1.5 text-sm font-semibold", local.class)}
+      class={cn("px-2 py-1.5 text-sm font-semibold", typedProps.class)}
       {...rest}
     />
   )
@@ -118,24 +115,23 @@ type DropdownMenuSeparatorProps =
 export const DropdownMenuSeparator = <T extends ValidComponent = "hr">(
   props: PolymorphicProps<T, DropdownMenuSeparatorProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuSeparatorProps, [
-    "class",
-  ])
+  const typedProps = props as DropdownMenuSeparatorProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DropdownMenuPrimitive.Separator
-      class={cn("bg-muted -mx-1 my-1 h-px", local.class)}
+      class={cn("bg-muted -mx-1 my-1 h-px", typedProps.class)}
       {...rest}
     />
   )
 }
 
 export const DropdownMenuShortcut = (props: ComponentProps<"span">) => {
-  const [local, rest] = splitProps(props, ["class"])
+  const rest = omit(props, "class")
 
   return (
     <span
-      class={cn("ml-auto text-xs tracking-widest opacity-60", local.class)}
+      class={cn("ml-auto text-xs tracking-widest opacity-60", props.class)}
       {...rest}
     />
   )
@@ -150,20 +146,18 @@ type DropdownMenuSubTriggerProps = ParentProps<
 export const DropdownMenuSubTrigger = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuSubTriggerProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuSubTriggerProps, [
-    "class",
-    "children",
-  ])
+  const typedProps = props as DropdownMenuSubTriggerProps
+  const rest = omit(typedProps, "class", "children")
 
   return (
     <DropdownMenuPrimitive.SubTrigger
       class={cn(
         "focus:bg-accent data-expanded:bg-accent flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none",
-        local.class
+        typedProps.class
       )}
       {...rest}
     >
-      {local.children}
+      {typedProps.children}
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="1em"
@@ -192,16 +186,15 @@ type DropdownMenuSubContentProps =
 export const DropdownMenuSubContent = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuSubContentProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuSubContentProps, [
-    "class",
-  ])
+  const typedProps = props as DropdownMenuSubContentProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.SubContent
         class={cn(
           "min-w-8rem bg-popover text-popover-foreground data-expanded:animate-in data-closed:animate-out data-closed:fade-out-0 data-expanded:fade-in-0 data-closed:zoom-out-95 data-expanded:zoom-in-95 z-50 overflow-hidden rounded-md border p-1 shadow-md",
-          local.class
+          typedProps.class
         )}
         {...rest}
       />
@@ -218,16 +211,14 @@ type DropdownMenuCheckboxItemProps = ParentProps<
 export const DropdownMenuCheckboxItem = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuCheckboxItemProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuCheckboxItemProps, [
-    "class",
-    "children",
-  ])
+  const typedProps = props as DropdownMenuCheckboxItemProps
+  const rest = omit(typedProps, "class", "children")
 
   return (
     <DropdownMenuPrimitive.CheckboxItem
       class={cn(
         "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden transition-colors select-none data-disabled:pointer-events-none data-disabled:opacity-50",
-        local.class
+        typedProps.class
       )}
       {...rest}
     >
@@ -261,16 +252,14 @@ type DropdownMenuRadioItemProps = ParentProps<
 export const DropdownMenuRadioItem = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuRadioItemProps>
 ) => {
-  const [local, rest] = splitProps(props as DropdownMenuRadioItemProps, [
-    "class",
-    "children",
-  ])
+  const typedProps = props as DropdownMenuRadioItemProps
+  const rest = omit(typedProps, "class", "children")
 
   return (
     <DropdownMenuPrimitive.RadioItem
       class={cn(
         "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden transition-colors select-none data-disabled:pointer-events-none data-disabled:opacity-50",
-        local.class
+        typedProps.class
       )}
       {...rest}
     >

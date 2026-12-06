@@ -1,14 +1,9 @@
-import {
-  type Component,
-  type ComponentProps,
-  createMemo,
-  mergeProps,
-  Show,
-  splitProps,
-} from "solid-js"
-import { Dynamic } from "solid-js/web"
+import type { ComponentProps } from "@solidjs/web"
+import { Dynamic } from "@solidjs/web"
+import { type Component, createMemo, merge, omit, Show } from "solid-js"
 import { tv, type VariantProps } from "tailwind-variants"
 
+import { cn } from "@/lib/utils"
 import IconBug from "~icons/lucide/bug"
 import IconCheck from "~icons/lucide/check"
 import IconCheckCircle2 from "~icons/lucide/check-circle-2"
@@ -273,28 +268,26 @@ export type CalloutProps = Omit<
 }
 
 export const Callout: Component<CalloutProps> = (props) => {
-  const merged = mergeProps(props, {
-    isFoldable: false,
-    defaultFolded: false,
-  })
-  const [local, rest] = splitProps(merged, [
-    "title",
-    "type",
-    "isFoldable",
-    "defaultFolded",
-  ])
+  const merged = merge(
+    {
+      isFoldable: false,
+      defaultFolded: false,
+    },
+    props
+  )
+  const rest = omit(merged, "title", "type", "isFoldable", "defaultFolded")
 
   return (
     <CalloutRoot
-      type={local.type}
-      isFoldable={local.isFoldable}
-      defaultFolded={local.defaultFolded}
+      type={merged.type}
+      isFoldable={merged.isFoldable}
+      defaultFolded={merged.defaultFolded}
       {...rest}
     >
-      <CalloutTitle type={local.type} isFoldable={local.isFoldable}>
-        {local.title}
+      <CalloutTitle type={merged.type} isFoldable={merged.isFoldable}>
+        {merged.title}
       </CalloutTitle>
-      <CalloutBody type={local.type} isFoldable={local.isFoldable}>
+      <CalloutBody type={merged.type} isFoldable={merged.isFoldable}>
         {props.children}
       </CalloutBody>
     </CalloutRoot>
@@ -308,26 +301,21 @@ export type CalloutRootProps = ComponentProps<"div"> & {
 }
 
 export const CalloutRoot: Component<CalloutRootProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    "type",
-    "isFoldable",
-    "defaultFolded",
-    "class",
-  ])
+  const rest = omit(props, "type", "isFoldable", "defaultFolded", "class")
 
-  const calloutData = createMemo(() => getCallout(local.type))
+  const calloutData = createMemo(() => getCallout(props.type))
   const className = createMemo(() =>
     callout({
       type: calloutData().type,
-      foldable: local.isFoldable,
+      foldable: props.isFoldable,
     })
   )
 
   return (
     <Details
-      isFoldable={local.isFoldable}
-      defaultFolded={local.defaultFolded}
-      class={className().root({ class: local.class })}
+      isFoldable={props.isFoldable}
+      defaultFolded={props.defaultFolded}
+      class={cn(className().root(), props.class)}
       {...rest}
     />
   )
@@ -339,30 +327,25 @@ export type CalloutTitleProps = ComponentProps<"div"> & {
 }
 
 export const CalloutTitle: Component<CalloutTitleProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    "type",
-    "isFoldable",
-    "class",
-    "children",
-  ])
+  const rest = omit(props, "type", "isFoldable", "class", "children")
 
-  const calloutData = createMemo(() => getCallout(local.type))
+  const calloutData = createMemo(() => getCallout(props.type))
   const className = createMemo(() =>
     callout({
       type: calloutData().type,
-      foldable: local.isFoldable,
+      foldable: props.isFoldable,
     })
   )
 
   return (
     <Summary
-      isFoldable={local.isFoldable}
-      class={className().title({ class: local.class })}
+      isFoldable={props.isFoldable}
+      class={cn(className().title(), props.class)}
       {...rest}
     >
       <Dynamic component={calloutData().icon} />
-      <div>{local.children ?? calloutData().label}</div>
-      <Show when={local.isFoldable}>
+      <div>{props.children ?? calloutData().label}</div>
+      <Show when={props.isFoldable}>
         <Dynamic component={IconChevronRight} class={className().foldIcon()} />
       </Show>
     </Summary>
@@ -375,17 +358,17 @@ export type CalloutBodyProps = ComponentProps<"div"> & {
 }
 
 export const CalloutBody: Component<CalloutBodyProps> = (props) => {
-  const [local, rest] = splitProps(props, ["type", "class", "isFoldable"])
+  const rest = omit(props, "type", "class", "isFoldable")
 
-  const calloutData = createMemo(() => getCallout(local.type))
+  const calloutData = createMemo(() => getCallout(props.type))
   const className = createMemo(() =>
     callout({
       type: calloutData().type,
-      foldable: local.isFoldable,
+      foldable: props.isFoldable,
     })
   )
 
-  return <div class={className().body({ class: local.class })} {...rest} />
+  return <div class={cn(className().body(), props.class)} {...rest} />
 }
 
 type DetailsProps<IsFoldable extends boolean> = ComponentProps<
@@ -398,12 +381,12 @@ type DetailsProps<IsFoldable extends boolean> = ComponentProps<
 const Details = <IsFoldable extends boolean>(
   props: DetailsProps<IsFoldable>
 ) => {
-  const [local, rest] = splitProps(props, ["isFoldable", "defaultFolded"])
+  const rest = omit(props, "isFoldable", "defaultFolded")
   return (
     <>
-      {local.isFoldable ? (
+      {props.isFoldable ? (
         <details
-          open={!local.defaultFolded}
+          open={!props.defaultFolded}
           {...(rest as ComponentProps<"details">)}
         />
       ) : (
@@ -422,10 +405,10 @@ type SummaryProps<IsFoldable extends boolean> = ComponentProps<
 const Summary = <IsFoldable extends boolean>(
   props: SummaryProps<IsFoldable>
 ) => {
-  const [local, rest] = splitProps(props, ["isFoldable"])
+  const rest = omit(props, "isFoldable")
   return (
     <>
-      {local.isFoldable ? (
+      {props.isFoldable ? (
         <summary {...(rest as ComponentProps<"summary">)} />
       ) : (
         <div {...(rest as ComponentProps<"div">)} />

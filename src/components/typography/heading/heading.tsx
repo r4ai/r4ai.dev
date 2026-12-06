@@ -1,6 +1,9 @@
-import { type ComponentProps, splitProps } from "solid-js"
-import { Dynamic } from "solid-js/web"
+import type { ComponentProps } from "@solidjs/web"
+import { Dynamic } from "@solidjs/web"
+import { omit } from "solid-js"
 import { tv } from "tailwind-variants"
+
+import { cn } from "@/lib/utils"
 
 type HeadingLevel = "h1" | "h2" | "h3" | "h4"
 
@@ -11,17 +14,12 @@ export type HeadingProps<Level extends HeadingLevel> = ComponentProps<Level> & {
 export const Heading = <Level extends HeadingLevel>(
   props: HeadingProps<Level>
 ) => {
-  const [local, rest] = splitProps(props as HeadingProps<HeadingLevel>, [
-    "level",
-    "class",
-  ])
+  const typedProps = props as HeadingProps<HeadingLevel>
+  const rest = omit(typedProps, "level", "class")
   return (
     <Dynamic
-      component={local.level}
-      class={heading({
-        level: local.level,
-        class: local.class,
-      })}
+      component={typedProps.level}
+      class={cn(heading({ level: typedProps.level }), typedProps.class)}
       {...rest}
     />
   )

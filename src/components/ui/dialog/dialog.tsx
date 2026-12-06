@@ -1,7 +1,8 @@
 import * as DialogPrimitive from "@kobalte/core/dialog"
 import type { PolymorphicProps } from "@kobalte/core/polymorphic"
-import type { ComponentProps, ParentProps, ValidComponent } from "solid-js"
-import { mergeProps, splitProps } from "solid-js"
+import type { ComponentProps, ValidComponent } from "@solidjs/web"
+import type { ParentProps } from "solid-js"
+import { merge, omit } from "solid-js"
 
 import { cn } from "@/lib/utils"
 
@@ -18,13 +19,14 @@ export type DialogOverlayProps = DialogPrimitive.DialogOverlayProps & {
 export const DialogOverlay = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DialogOverlayProps>
 ) => {
-  const [local, rest] = splitProps(props as DialogOverlayProps, ["class"])
+  const typedProps = props as DialogOverlayProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DialogPrimitive.Overlay
       class={cn(
         "bg-background/80 data-expanded:animate-in data-closed:animate-out data-closed:fade-out-0 data-expanded:fade-in-0 fixed inset-0 z-50 backdrop-blur-xs",
-        local.class
+        typedProps.class
       )}
       {...rest}
     />
@@ -42,30 +44,28 @@ export type DialogContentProps = ParentProps<
 export const DialogContent = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DialogContentProps>
 ) => {
-  const mergedProps = mergeProps<DialogContentProps[]>(
-    { closeButton: true },
-    props
-  )
-  const [local, rest] = splitProps(mergedProps, [
+  const mergedProps = merge({ closeButton: true }, props as DialogContentProps)
+  const rest = omit(
+    mergedProps,
     "class",
     "children",
     "closeButton",
-    "overlayProps",
-  ])
+    "overlayProps"
+  )
 
   return (
     <DialogPrimitive.Portal>
-      <DialogOverlay {...local.overlayProps} />
+      <DialogOverlay {...mergedProps.overlayProps} />
       <div class="fixed inset-0 z-50 flex items-center justify-center">
         <DialogPrimitive.Content
           class={cn(
             "data-[closed]:slide-out-to-top-48/100 data-[expanded]:slide-in-from-top-48/100 bg-background data-expanded:animate-in data-closed:animate-out data-closed:fade-out-0 data-expanded:fade-in-0 data-closed:zoom-out-95 data-expanded:zoom-in-95 data-closed:slide-out-to-left-1/2 data-expanded:slide-in-from-left-1/2 fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border p-6 shadow-lg duration-200 sm:rounded-lg md:w-full",
-            local.class
+            mergedProps.class
           )}
           {...rest}
         >
-          {local.children}
-          {local.closeButton && (
+          {mergedProps.children}
+          {mergedProps.closeButton && (
             <DialogPrimitive.CloseButton class="transition-(box-shadow opacity) focus:ring-1.5 ring-offset-background focus:ring-ring absolute top-4 right-4 rounded-sm bg-transparent opacity-70 hover:opacity-100 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -97,11 +97,12 @@ export type DialogTitleProps = DialogPrimitive.DialogTitleProps & {
 export const DialogTitle = <T extends ValidComponent = "h2">(
   props: PolymorphicProps<T, DialogTitleProps>
 ) => {
-  const [local, rest] = splitProps(props as DialogTitleProps, ["class"])
+  const typedProps = props as DialogTitleProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DialogPrimitive.Title
-      class={cn("text-foreground text-lg font-semibold", local.class)}
+      class={cn("text-foreground text-lg font-semibold", typedProps.class)}
       {...rest}
     />
   )
@@ -114,11 +115,12 @@ export type DialogDescriptionProps = DialogPrimitive.DialogDescriptionProps & {
 export const DialogDescription = <T extends ValidComponent = "p">(
   props: PolymorphicProps<T, DialogDescriptionProps>
 ) => {
-  const [local, rest] = splitProps(props as DialogDescriptionProps, ["class"])
+  const typedProps = props as DialogDescriptionProps
+  const rest = omit(typedProps, "class")
 
   return (
     <DialogPrimitive.Description
-      class={cn("text-muted-foreground text-sm", local.class)}
+      class={cn("text-muted-foreground text-sm", typedProps.class)}
       {...rest}
     />
   )
@@ -127,12 +129,12 @@ export const DialogDescription = <T extends ValidComponent = "p">(
 export type DialogHeaderProps = ComponentProps<"div">
 
 export const DialogHeader = (props: DialogHeaderProps) => {
-  const [local, rest] = splitProps(props, ["class"])
+  const rest = omit(props, "class")
   return (
     <div
       class={cn(
         "flex flex-col space-y-2 text-center sm:text-left",
-        local.class
+        props.class
       )}
       {...rest}
     />
@@ -142,12 +144,12 @@ export const DialogHeader = (props: DialogHeaderProps) => {
 export type DialogFooterProps = ComponentProps<"div">
 
 export const DialogFooter = (props: DialogFooterProps) => {
-  const [local, rest] = splitProps(props, ["class"])
+  const rest = omit(props, "class")
   return (
     <div
       class={cn(
         "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-        local.class
+        props.class
       )}
       {...rest}
     />

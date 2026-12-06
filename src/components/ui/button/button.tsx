@@ -1,7 +1,7 @@
 import * as ButtonPrimitive from "@kobalte/core/button"
 import type { PolymorphicProps } from "@kobalte/core/polymorphic"
-import type { ValidComponent } from "solid-js"
-import { splitProps } from "solid-js"
+import type { ValidComponent } from "@solidjs/web"
+import { omit } from "solid-js"
 import { tv, type VariantProps } from "tailwind-variants"
 
 import { cn } from "@/lib/utils"
@@ -40,20 +40,17 @@ export type ButtonProps = ButtonPrimitive.ButtonRootProps &
 export const Button = <T extends ValidComponent = "button">(
   props: PolymorphicProps<T, ButtonProps>
 ) => {
-  const [local, rest] = splitProps(props as ButtonProps, [
-    "class",
-    "variant",
-    "size",
-  ])
+  const typedProps = props as ButtonProps
+  const rest = omit(typedProps, "class", "variant", "size")
 
   return (
     <ButtonPrimitive.Root
       class={cn(
         buttonVariants({
-          size: local.size,
-          variant: local.variant,
+          size: typedProps.size,
+          variant: typedProps.variant,
         }),
-        local.class
+        typedProps.class
       )}
       {...rest}
     />

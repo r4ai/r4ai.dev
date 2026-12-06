@@ -1,9 +1,10 @@
+import solid from "@solidjs/vite-plugin"
 import tailwindcss from "@tailwindcss/vite"
 import icons from "unplugin-icons/vite"
 import { defineConfig } from "vite"
 
-import pagefind from "../src/lib/vite-plugins/vite-plugin-pagefind"
-import rawTransform from "../src/lib/vite-plugins/vite-plugin-raw-transform"
+import pagefind from "../src/lib/vite-plugins/vite-plugin-pagefind/index.ts"
+import rawTransform from "../src/lib/vite-plugins/vite-plugin-raw-transform/index.ts"
 
 export default defineConfig({
   resolve: {
@@ -13,6 +14,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    solid(),
     tailwindcss(),
     pagefind(),
     rawTransform(),

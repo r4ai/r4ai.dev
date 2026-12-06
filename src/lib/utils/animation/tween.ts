@@ -1,11 +1,4 @@
-import {
-  createEffect,
-  createSignal,
-  mergeProps,
-  on,
-  onCleanup,
-  type Signal,
-} from "solid-js"
+import { createEffect, createSignal, merge, type Signal } from "solid-js"
 
 import { type Interpolatable, interpolate } from "./interpolate"
 
@@ -48,13 +41,16 @@ export function createTween<T extends Interpolatable>(
   value: T,
   options: Partial<TweenedOptions> = defaultTweenedOptions
 ): TweenedSignal<T> {
-  const mergedOptions = mergeProps(defaultTweenedOptions, options)
+  const mergedOptions = merge(defaultTweenedOptions, options)
 
   let requestAnimationFrameId: number | undefined
   let startTime = performance.now()
 
-  const [target, setTarget] = createSignal(value)
-  const [current, setCurrent] = createSignal(value)
+  // Interpolatable values are never functions, so they are plain signal values.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- mirrors createSignal's value overload
+  const initial = value as Exclude<T, Function>
+  const [target, setTarget] = createSignal<T>(initial)
+  const [current, setCurrent] = createSignal<T>(initial)
 
   const updateCurrent = (currentTime: number) => {
     const elapsed = Math.max(0, currentTime - startTime - mergedOptions.delay)
@@ -79,19 +75,17 @@ export function createTween<T extends Interpolatable>(
 
   // update current value
   createEffect(
-    on(
-      target,
-      () => {
-        startTime = performance.now()
-        requestAnimationFrameId = requestAnimationFrame(updateCurrent)
-        onCleanup(() => {
-          if (requestAnimationFrameId) {
-            cancelAnimationFrame(requestAnimationFrameId)
-          }
-        })
-      },
-      { defer: true }
-    )
+    () => target(),
+    () => {
+      startTime = performance.now()
+      requestAnimationFrameId = requestAnimationFrame(updateCurrent)
+      return () => {
+        if (requestAnimationFrameId) {
+          cancelAnimationFrame(requestAnimationFrameId)
+        }
+      }
+    },
+    { defer: true }
   )
 
   return [current, setTarget]

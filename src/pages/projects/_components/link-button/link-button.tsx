@@ -1,10 +1,10 @@
-import type { JSXElement } from "solid-js"
+import type { JSX } from "@solidjs/web"
 
 import IconExternalLink from "~icons/lucide/external-link"
 
 export type LinkButtonProps = {
   href: string
-  children?: JSXElement
+  children?: JSX.Element
 }
 
 export const LinkButton = (props: LinkButtonProps) => {

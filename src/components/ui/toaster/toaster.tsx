@@ -1,4 +1,4 @@
-import { createSignal, onMount } from "solid-js"
+import { createSignal, onSettled } from "solid-js"
 import { Toaster as Sonner } from "solid-sonner"
 
 import {
@@ -13,7 +13,7 @@ export const Toaster = (props: ToasterProps) => {
   const [resolvedColorScheme, setResolvedColorScheme] =
     createSignal<ResolvedColorScheme>("light")
 
-  onMount(() => {
+  onSettled(() => {
     setResolvedColorScheme(getResolvedColorScheme())
     return subscribeResolvedColorSchemeChange(setResolvedColorScheme)
   })

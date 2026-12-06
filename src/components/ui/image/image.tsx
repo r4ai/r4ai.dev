@@ -1,39 +1,35 @@
-import {
-  type Component,
-  type ComponentProps,
-  type JSXElement,
-  splitProps,
-} from "solid-js"
-import { NoHydration } from "solid-js/web"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { type Component, NoHydration, omit } from "solid-js"
 
 export type ImageProps = Omit<ComponentProps<"img">, "src"> & {
   src?: string
-  children?: JSXElement
+  children?: JSX.Element
 }
 
 const ImageComponent: Component<ImageProps> = (props) => {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "children",
     "src",
     "class",
     "width",
     "height",
     "decoding",
-    "loading",
-  ])
+    "loading"
+  )
 
   return (
     <picture>
-      {local.src && (
+      {props.src && (
         <img
-          src={local.src}
-          class={local.class}
-          decoding={local.decoding ?? "async"}
-          loading={local.loading ?? "lazy"}
+          src={props.src}
+          class={props.class}
+          decoding={props.decoding ?? "async"}
+          loading={props.loading ?? "lazy"}
           {...rest}
         />
       )}
-      {local.children}
+      {props.children}
     </picture>
   )
 }

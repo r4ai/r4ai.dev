@@ -1,3 +1,4 @@
+import type { ComponentProps, JSX } from "@solidjs/web"
 import type {
   PagefindSearchFragment,
   PagefindSearchResult,
@@ -5,13 +6,12 @@ import type {
 } from "pagefind-js"
 import {
   type Component,
-  type ComponentProps,
-  createResource,
+  createEffect,
+  createMemo,
   For,
-  type JSX,
+  Loading,
+  omit,
   type ParentComponent,
-  splitProps,
-  Suspense,
 } from "solid-js"
 
 import { Kbd } from "@/components/typography"
@@ -32,29 +32,25 @@ export type SearchProps = ComponentProps<"div"> & {
 }
 
 export const Search: Component<SearchProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    "class",
-    "resultTransformer",
-    "resultsTransformer",
-  ])
+  const rest = omit(props, "class", "resultTransformer", "resultsTransformer")
 
   return (
-    <Suspense>
+    <Loading>
       <PagefindProvider>
         <SearchProvider>
-          <div class={cn("flex h-full flex-col", local.class)} {...rest}>
+          <div class={cn("flex h-full flex-col", props.class)} {...rest}>
             <SearchInput />
-            <Suspense fallback={<LoadingSearchResults />}>
+            <Loading fallback={<LoadingSearchResults />}>
               <SearchResults
-                resultTransformer={local.resultTransformer}
-                resultsTransformer={local.resultsTransformer}
+                resultTransformer={props.resultTransformer}
+                resultsTransformer={props.resultsTransformer}
               />
-            </Suspense>
+            </Loading>
             <SearchFooter />
           </div>
         </SearchProvider>
       </PagefindProvider>
-    </Suspense>
+    </Loading>
   )
 }
 
@@ -78,7 +74,6 @@ const SearchInput: Component = () => {
         e.preventDefault()
         decrementActiveIndex()
         resultRefs().at(activeIndex())?.scrollIntoView({ block: "nearest" })
-        console.log("ArrowUp")
         break
     }
   }
@@ -95,7 +90,7 @@ const SearchInput: Component = () => {
     >
       <IconSearch class="size-5" />
       <input
-        tabIndex={0}
+        tabindex={0}
         type="text"
         class="w-full bg-transparent outline-hidden"
         placeholder="Search..."
@@ -126,27 +121,34 @@ type SearchResultsProps = {
 
 const SearchResults: Component<SearchResultsProps> = (props) => {
   const { pagefind } = usePagefind()
-  const { query, setActiveIndex, setResultRefs } = useSearch()
+  const { query, resultRefs, setActiveIndex, setResultRefs } = useSearch()
 
-  const [searchResults] = createResource(query, async (query) => {
-    const searchResults = await pagefind()?.search(query, {})
-    const results = props.resultsTransformer
-      ? await props.resultsTransformer(searchResults)
-      : searchResults?.results
-    setResultRefs(
-      Array.from<HTMLAnchorElement | undefined>({
-        length: results?.length || 0,
-      }).fill(undefined)
-    )
-    setActiveIndex(0)
-    return results
+  const searchResults = createMemo(async () => {
+    // Read every tracked source before the first await.
+    const currentQuery = query()
+    const transform = props.resultsTransformer
+    const searchResults = await pagefind().search(currentQuery, {})
+    return transform ? await transform(searchResults) : searchResults?.results
   })
 
+  // Reset keyboard navigation whenever a new result set lands. Track the
+  // array itself: a new query with the same number of hits must still reset.
+  createEffect(
+    () => searchResults(),
+    (results) => {
+      setResultRefs(
+        Array.from<HTMLAnchorElement | undefined>({
+          length: results?.length ?? 0,
+        }).fill(undefined)
+      )
+      setActiveIndex(0)
+    }
+  )
+
+  // Ref callbacks run while rendering, where Solid 2 forbids signal writes,
+  // so fill the slot of the array the effect above allocated.
   const setResultRef = (index: number) => (el: HTMLAnchorElement) => {
-    setResultRefs((refs) => {
-      refs[index] = el
-      return refs
-    })
+    resultRefs()[index] = el
   }
 
   return (
@@ -156,14 +158,14 @@ const SearchResults: Component<SearchResultsProps> = (props) => {
       ) : (
         <For each={searchResults()} fallback={<FallbackNoResults />}>
           {(result, index) => (
-            <Suspense fallback={<LoadingSearchResult />}>
+            <Loading fallback={<LoadingSearchResult />}>
               <SearchResult
                 index={index()}
                 result={result}
                 ref={setResultRef(index())}
                 resultTransformer={props.resultTransformer}
               />
-            </Suspense>
+            </Loading>
           )}
         </For>
       )}
@@ -196,29 +198,25 @@ type SearchResultProps = Omit<ComponentProps<"a">, "href" | "title"> & {
 }
 
 const SearchResult: Component<SearchResultProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    "index",
-    "result",
-    "resultTransformer",
-  ])
+  const rest = omit(props, "index", "result", "resultTransformer")
 
   const { activeIndex, setActiveIndex } = useSearch()
 
-  const [result] = createResource(() =>
-    local.resultTransformer
-      ? local.resultTransformer(local.result)
-      : local.result.data()
+  const result = createMemo(() =>
+    props.resultTransformer
+      ? props.resultTransformer(props.result)
+      : props.result.data()
   )
 
   return (
     <SearchResultPresenter
-      class={cn(activeIndex() === local.index && "bg-muted")}
+      class={cn(activeIndex() === props.index && "bg-muted")}
       href={result()?.raw_url}
       icon={<IconFileText class="m-0.5 size-5" />}
       title={result()?.meta["title"]}
       excerpt={result()?.excerpt}
-      onFocus={() => setActiveIndex(local.index)}
-      onMouseEnter={() => setActiveIndex(local.index)}
+      onFocus={() => setActiveIndex(props.index)}
+      onMouseEnter={() => setActiveIndex(props.index)}
       {...rest}
     />
   )
@@ -237,37 +235,31 @@ type SearchResultPresenterProps = Omit<
 const SearchResultPresenter: Component<SearchResultPresenterProps> = (
   props
 ) => {
-  const [local, rest] = splitProps(props, [
-    "class",
-    "href",
-    "icon",
-    "title",
-    "excerpt",
-  ])
+  const rest = omit(props, "class", "href", "icon", "title", "excerpt")
   return (
     <li>
       <a
         class={cn(
           "flex flex-row gap-1.5 rounded-lg p-2 outline-hidden",
-          local.class
+          props.class
         )}
-        href={local.href}
+        href={props.href}
         {...rest}
       >
-        <div>{local.icon}</div>
+        <div>{props.icon}</div>
         <div class="flex grow flex-col gap-y-1">
-          <p class="font-bold">{local.title}</p>
-          {typeof local.excerpt === "string" ? (
+          <p class="font-bold">{props.title}</p>
+          {typeof props.excerpt === "string" ? (
             <p
               class={cn(
                 "text-muted-foreground text-sm",
                 "[&_mark]:bg-transparent [&_mark]:font-bold [&_mark]:text-blue-500 dark:[&_mark]:text-lime-300"
               )}
               // eslint-disable-next-line solid/no-innerhtml
-              innerHTML={local.excerpt}
+              innerHTML={props.excerpt}
             />
           ) : (
-            local.excerpt
+            props.excerpt
           )}
         </div>
       </a>

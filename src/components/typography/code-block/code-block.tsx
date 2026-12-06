@@ -1,12 +1,7 @@
 import "@/styles/shiki.css"
 
-import {
-  type Component,
-  type ComponentProps,
-  createSignal,
-  type JSX,
-  splitProps,
-} from "solid-js"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { type Component, createSignal, omit } from "solid-js"
 
 import {
   Button,
@@ -26,7 +21,7 @@ export type CodeBlockProps = ComponentProps<"pre"> & {
 }
 
 export const CodeBlock: Component<CodeBlockProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "ref", "title", "lang"])
+  const rest = omit(props, "class", "ref", "title", "lang")
   let preRef: HTMLPreElement | undefined
 
   return (
@@ -36,14 +31,14 @@ export const CodeBlock: Component<CodeBlockProps> = (props) => {
           <CodeBlockTitle lang={props.lang}>{props.title}</CodeBlockTitle>
         )}
         <pre
-          class={cn("shiki m-0! grid overflow-auto py-4", local.class)}
+          class={cn("shiki m-0! grid overflow-auto py-4", props.class)}
           ref={(el) => {
             preRef = el
-            if (typeof local.ref === "function") {
-              local.ref(el)
+            if (typeof props.ref === "function") {
+              props.ref(el)
             } else {
               // eslint-disable-next-line solid/reactivity
-              local.ref = el
+              props.ref = el
             }
           }}
           {...rest}

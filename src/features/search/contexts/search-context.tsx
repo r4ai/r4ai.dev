@@ -1,9 +1,9 @@
+import type { JSX } from "@solidjs/web"
 import {
   type Accessor,
   type Component,
   createContext,
   createSignal,
-  type JSX,
   type Setter,
 } from "solid-js"
 
@@ -18,7 +18,8 @@ export type SearchContext = {
   decrementActiveIndex: () => void
 }
 
-export const SearchContext = createContext<SearchContext | undefined>(undefined)
+// Default-less: useContext throws ContextNotFoundError outside a provider.
+export const SearchContext = createContext<SearchContext>()
 
 export type SearchProviderProps = {
   children: JSX.Element
@@ -39,7 +40,7 @@ export const SearchProvider: Component<SearchProviderProps> = (props) => {
     setActiveIndex((index) => Math.max(index - 1, 0))
 
   return (
-    <SearchContext.Provider
+    <SearchContext
       value={{
         query,
         setQuery,
@@ -52,6 +53,6 @@ export const SearchProvider: Component<SearchProviderProps> = (props) => {
       }}
     >
       {props.children}
-    </SearchContext.Provider>
+    </SearchContext>
   )
 }

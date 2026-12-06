@@ -1,4 +1,5 @@
-import { type Component, type ComponentProps, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { type Component, omit } from "solid-js"
 
 import { cn } from "@/lib/utils"
 
@@ -7,11 +8,11 @@ export type SectionProps = ComponentProps<"section"> & {
 }
 
 export const Section: Component<SectionProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "level"])
+  const rest = omit(props, "class", "level")
   return (
     <section
-      class={cn("group space-y-6", local.class)}
-      data-heading-level={parseInt(local.level) > 0 ? local.level : undefined}
+      class={cn("group space-y-6", props.class)}
+      data-heading-level={parseInt(props.level) > 0 ? props.level : undefined}
       {...rest}
     />
   )

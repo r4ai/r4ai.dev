@@ -1,11 +1,4 @@
-import {
-  createEffect,
-  createSignal,
-  mergeProps,
-  on,
-  onCleanup,
-  type Signal,
-} from "solid-js"
+import { createEffect, createSignal, merge, type Signal } from "solid-js"
 
 import type { Interpolatable } from "./interpolatable"
 import {
@@ -48,15 +41,18 @@ export function createSpring<T extends Interpolatable>(
   value: T,
   options: Partial<SpringOptions> = defaultSpringOptions
 ): SpringedSignal<T> {
-  const mergedOptions = mergeProps(defaultSpringOptions, options)
+  const mergedOptions = merge(defaultSpringOptions, options)
   const zeroVelocity = createZeroValue(value)
 
   let requestAnimationFrameId: number | undefined
   let previousTime: number | undefined
   let currentVelocity = zeroVelocity
 
-  const [target, setTarget] = createSignal(value)
-  const [current, setCurrent] = createSignal(value)
+  // Interpolatable values are never functions, so they are plain signal values.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- mirrors createSignal's value overload
+  const initial = value as Exclude<T, Function>
+  const [target, setTarget] = createSignal<T>(initial)
+  const [current, setCurrent] = createSignal<T>(initial)
 
   const updateCurrent = (currentTime: number) => {
     // TODO: (BUG) 裏画面から復帰すると前フレームとの差分が大きくなり、速度が異常に大きくなる
@@ -86,19 +82,16 @@ export function createSpring<T extends Interpolatable>(
   }
 
   createEffect(
-    on(
-      target,
-      () => {
-        requestAnimationFrameId = requestAnimationFrame(updateCurrent)
-
-        onCleanup(() => {
-          if (requestAnimationFrameId) {
-            cancelAnimationFrame(requestAnimationFrameId)
-          }
-        })
-      },
-      { defer: true }
-    )
+    () => target(),
+    () => {
+      requestAnimationFrameId = requestAnimationFrame(updateCurrent)
+      return () => {
+        if (requestAnimationFrameId) {
+          cancelAnimationFrame(requestAnimationFrameId)
+        }
+      }
+    },
+    { defer: true }
   )
 
   return [current, setTarget]

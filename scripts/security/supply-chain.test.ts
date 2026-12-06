@@ -10,6 +10,17 @@ const workflowUrls = [
   ),
 ] as const
 
+/** Reads a tool version from the `[tools]` table of mise.toml. */
+const readMiseToolVersion = async (tool: string): Promise<string> => {
+  const config = await readFile(
+    new URL("../../mise.toml", import.meta.url),
+    "utf8"
+  )
+  const version = config.match(new RegExp(`^${tool} = "([^"]+)"$`, "m"))?.[1]
+  assert.ok(version, `${tool} is pinned in mise.toml`)
+  return version
+}
+
 type RenovateRule = {
   description?: string
   matchDatasources?: string[]
@@ -142,19 +153,77 @@ test("trust exceptions only permit verified legacy package versions", async () =
 })
 
 test("security tests run on the Node release with native type stripping", async () => {
-  const toolVersions = await readFile(
-    new URL("../../.tool-versions", import.meta.url),
-    "utf8"
-  )
+  const nodeVersion = await readMiseToolVersion("node")
   const packageJson = JSON.parse(
     await readFile(new URL("../../package.json", import.meta.url), "utf8")
   ) as { engines?: { node?: string } }
 
-  assert.match(toolVersions, /^nodejs 24\.\d+\.\d+$/m)
-  assert.equal(
-    packageJson.engines?.node,
-    `>=${toolVersions.trim().split(" ")[1]}`
+  assert.match(nodeVersion, /^\d+\.\d+\.\d+$/)
+  assert.ok(Number(nodeVersion.split(".")[0]) >= 26)
+  assert.equal(packageJson.engines?.node, `>=${nodeVersion}`)
+})
+
+test("pnpm is pinned by mise and verified by its packageManager hash", async () => {
+  const pnpmVersion = await readMiseToolVersion("pnpm")
+  const packageJson = JSON.parse(
+    await readFile(new URL("../../package.json", import.meta.url), "utf8")
+  ) as { packageManager?: string }
+
+  assert.match(
+    packageJson.packageManager ?? "",
+    new RegExp(
+      `^pnpm@${pnpmVersion.replaceAll(".", "\\.")}\\+sha512\\.[0-9a-f]{128}$`
+    )
   )
+
+  for (const workflowUrl of workflowUrls) {
+    const workflow = await readFile(workflowUrl, "utf8")
+    assert.doesNotMatch(workflow, /COREPACK/)
+  }
+})
+
+test("mise pins exact tool versions with a checksum for every platform", async () => {
+  const lock = await readFile(
+    new URL("../../mise.lock", import.meta.url),
+    "utf8"
+  )
+  const platforms = [
+    "linux-arm64",
+    "linux-x64",
+    "macos-arm64",
+    "macos-x64",
+    "windows-x64",
+  ]
+
+  for (const tool of ["node", "pnpm", "typst"]) {
+    const version = await readMiseToolVersion(tool)
+    assert.match(version, /^\d+\.\d+\.\d+$/)
+
+    const section = lock.split(`[[tools.${tool}]]`)[1]?.split("[[tools.")[0]
+    assert.ok(section, `${tool} is locked in mise.lock`)
+    assert.ok(section.includes(`version = "${version}"`))
+    for (const platform of platforms) {
+      assert.match(
+        section,
+        new RegExp(
+          `\\[tools\\.${tool}\\."platforms\\.${platform}"\\]\\nchecksum = "sha256:[0-9a-f]{64}"`
+        ),
+        `${tool} has a checksum for ${platform}`
+      )
+    }
+  }
+
+  for (const workflowUrl of workflowUrls) {
+    const workflow = await readFile(workflowUrl, "utf8")
+    const setups = workflow.split("uses: jdx/mise-action@").slice(1)
+    assert.ok(setups.length > 0)
+    for (const setup of setups) {
+      assert.match(
+        setup,
+        /^\S+ # v[\d.]+\n\s+with:\n\s+version: "\d+\.\d+\.\d+"/
+      )
+    }
+  }
 })
 
 test("Renovate batches dependency updates into a weekly window", async () => {

@@ -1,1 +1,1 @@
-export { rawTransformPlugin as default } from "./plugin"
+export { rawTransformPlugin as default } from "./plugin.ts"

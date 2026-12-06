@@ -1,5 +1,5 @@
 import type { DropdownMenuSubTriggerProps } from "@kobalte/core/dropdown-menu"
-import { type Component, splitProps, Suspense } from "solid-js"
+import { type Component, Loading, omit } from "solid-js"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -18,11 +18,11 @@ export type ColorSchemeSelectProps = ColorSchemeSelectInnerProps
 
 export const ColorSchemeSelect: Component<ColorSchemeSelectProps> = (props) => {
   return (
-    <Suspense>
+    <Loading>
       <ColorSchemeProvider>
         <ColorSchemeSelectInner {...props} />
       </ColorSchemeProvider>
-    </Suspense>
+    </Loading>
   )
 }
 
@@ -33,24 +33,24 @@ export type ColorSchemeSelectInnerProps = DropdownMenuSubTriggerProps & {
 export const ColorSchemeSelectInner: Component<ColorSchemeSelectInnerProps> = (
   props
 ) => {
-  const [local, rest] = splitProps(props, ["showLabel"])
+  const rest = omit(props, "showLabel")
   const { resolvedColorScheme, colorScheme, setColorScheme } = useColorScheme()
   return (
     <DropdownMenu placement="bottom">
       <DropdownMenuTrigger
-        as={(props: DropdownMenuSubTriggerProps) => (
+        as={(triggerProps: DropdownMenuSubTriggerProps) => (
           <Button
             variant="ghost"
-            size={local.showLabel ? "default" : "icon"}
-            class={cn("rounded-full", local.showLabel && "space-x-2")}
-            {...props}
+            size={props.showLabel ? "default" : "icon"}
+            class={cn("rounded-full", props.showLabel && "space-x-2")}
+            {...triggerProps}
           >
             {resolvedColorScheme() === "dark" ? (
               <IconMoonStar class="size-5" />
             ) : (
               <IconSun class="size-5" />
             )}
-            {local.showLabel && (
+            {props.showLabel && (
               <span>
                 {colorScheme().replace(/^\w/, (c) => c.toUpperCase())}
               </span>

@@ -10,9 +10,9 @@ export {
   type DrawerFooterProps,
   DrawerHeader,
   type DrawerHeaderProps,
-  DrawerLabel,
-  type DrawerLabelProps,
   type DrawerProps,
+  DrawerTitle,
+  type DrawerTitleProps,
   DrawerTrigger,
   type DrawerTriggerProps,
 } from "./drawer"

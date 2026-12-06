@@ -1,4 +1,4 @@
-import type { JSXElement } from "solid-js"
+import type { JSX } from "@solidjs/web"
 import { For } from "solid-js"
 import { tv } from "tailwind-variants"
 
@@ -9,7 +9,7 @@ export type ProjectCardProps = {
   description: string
   year: string
   hasImage: boolean
-  children?: JSXElement
+  children?: JSX.Element
   links: { label: string; href: string }[]
   isImageBackgroundDark?: boolean
 }
