@@ -25,7 +25,10 @@ export const CodeBlock: Component<CodeBlockProps> = (props) => {
   let preRef: HTMLPreElement | undefined
 
   return (
-    <div class="bg-muted relative mx-auto w-full max-w-(--breakpoint-md) rounded-xl border bg-zinc-50 dark:bg-zinc-900/75">
+    <div
+      class="bg-muted relative mx-auto w-full max-w-(--breakpoint-md) rounded-xl border bg-zinc-50 dark:bg-zinc-900/75"
+      data-code-block
+    >
       <div class="peer">
         {props.title && (
           <CodeBlockTitle lang={props.lang}>{props.title}</CodeBlockTitle>

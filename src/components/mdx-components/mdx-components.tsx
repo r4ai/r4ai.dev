@@ -30,6 +30,11 @@ import {
   type CalloutRootProps,
   CalloutTitle,
   type CalloutTitleProps,
+  EmbedCode,
+  EmbedIframe,
+  type EmbedIframeProps,
+  EmbedTweet,
+  type EmbedTweetProps,
   LinkCard,
   OEmbed,
   OEmbedRich,
@@ -108,6 +113,17 @@ export const components = {
       <OEmbedRich {...props} />
     </NoHydration>
   ),
+  "embed-iframe": (props: EmbedIframeProps) => (
+    <NoHydration>
+      <EmbedIframe {...props} />
+    </NoHydration>
+  ),
+  "embed-tweet": (props: EmbedTweetProps) => (
+    <NoHydration>
+      <EmbedTweet {...props} />
+    </NoHydration>
+  ),
+  "embed-code": EmbedCode,
   "link-card": LinkCard,
   oembed: OEmbed,
 }

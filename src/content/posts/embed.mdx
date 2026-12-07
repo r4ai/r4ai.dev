@@ -10,8 +10,6 @@ draft: false
 publishedAt: 2023-12-09
 ---
 
-import { OEmbed } from "@/components/ui"
-
 ## Open Graph Protocol を利用したリンクカード
 
 https://github.com/r4ai/r4ai.dev
@@ -44,56 +42,98 @@ https://zenn.dev/yusukebe/articles/7c9f96f8c52b8a
 
 ## 埋め込み機能
 
-### Twitter
+URL だけの行を書くと、対応しているサービスは埋め込みとして表示されます。Zenn の `@[service](URL)` 記法も使えます。対応していない URL や取得に失敗した URL はリンクカードになります。
+
+テーマを切り替えられるサービス（X、CodePen、JSFiddle、CodeSandbox、StackBlitz、Figma、Spotify）は、サイトのライト／ダークモードに合わせて表示が切り替わります。
+
+### X（Twitter）
+
+https://x.com/jack/status/20
 
 https://twitter.com/sama/status/1732925866836210151
 
-{/* Twitter Publish */}
-<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Sunsets don&#39;t get much better than this one over <a href="https://twitter.com/GrandTetonNPS?ref_src=twsrc%5Etfw">@GrandTetonNPS</a>. <a href="https://twitter.com/hashtag/nature?src=hash&amp;ref_src=twsrc%5Etfw">#nature</a> <a href="https://twitter.com/hashtag/sunset?src=hash&amp;ref_src=twsrc%5Etfw">#sunset</a> <a href="http://t.co/YuKy2rcjyU">pic.twitter.com/YuKy2rcjyU</a></p>&mdash; US Department of the Interior (@Interior) <a href="https://twitter.com/Interior/status/463440424141459456?ref_src=twsrc%5Etfw">May 5, 2014</a></blockquote>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
-
-ツイートが存在しない場合：
+ポストが存在しない場合：
 
 https://twitter.com/sama/status/17329258668362101
 
-### Gist
+### YouTube
 
-https://gist.github.com/r4ai/f943d1d8bde94e5fd5e1e87e57f98281?file=extension.ts
+https://www.youtube.com/watch?v=Gy5vAs_jQSo
+
+開始位置の指定（`?t=`）：
+
+https://youtu.be/X8NBvQDDXXc?t=30
+
+### GitHub
+
+https://github.com/octocat/Hello-World/blob/master/README
+
+行の指定：
+
+https://github.com/octocat/Spoon-Knife/blob/main/README.md#L1-L3
+
+開始行のみ：
+
+https://github.com/octocat/Spoon-Knife/blob/main/README.md#L3
+
+テキストファイル以外はリンクカードになります：
+
+https://github.com/zenn-dev/zenn-editor/blob/canary/packages/zenn-cli/images/example-images/zenn-editor.png
+
+### GitHub Gist
 
 https://gist.github.com/r4ai/aab7fb4f90c82992a8a1575cc10025a8
 
-### CodePen, JSFiddle, StackBlitz, CodeSandbox
+特定のファイルだけ：
 
-<p class="codepen" data-height="300" data-default-tab="html,result" data-slug-hash="LYmLKBw" data-pen-title="Animated Tab Bar" data-user="ndaidong" style="height: 300px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid; margin: 1em 0; padding: 1em;">
-  <span>See the Pen <a href="https://codepen.io/ndaidong/pen/LYmLKBw">
-  Animated Tab Bar</a> by Dong Nguyen (<a href="https://codepen.io/ndaidong">@ndaidong</a>)
-  on <a href="https://codepen.io">CodePen</a>.</span>
-</p>
-<script async src="https://cpwebassets.codepen.io/assets/embed/ei.js"></script>
+https://gist.github.com/r4ai/f943d1d8bde94e5fd5e1e87e57f98281?file=extension.ts
 
-<script async src="//jsfiddle.net/r4aijp/1e08bp7y/embed/js,html,css,result/dark/"></script>
+### CodePen
 
-<iframe
-  src="https://stackblitz.com/edit/github-yvt2en-ffatno?embed=1&file=README.md"
-  style="width:100%; height: 800px; border:0; border-radius: 4px; overflow:hidden;"
-/>
+https://codepen.io/noeldelgado/pen/BaogqYy?default-tab=result
 
-<iframe
-  src="https://codesandbox.io/embed/sjpj2s?view=preview&module=%2Fpublic%2Findex.html"
-  style="width:100%; height: 800px; border:0; border-radius: 4px; overflow:hidden;"
-  title="modest-rain (forked)"
-  allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
-  sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-></iframe>
+### SlideShare
 
-### その他 (oEmbed) #WIP
+https://www.slideshare.net/ClarkBoyd/chatgpt-and-the-future-of-work-clark-boyd
 
-<OEmbed url="https://www.youtube.com/watch?v=Gy5vAs_jQSo" />
+@[slideshare](EP6Yf9I2idPXCb)
 
-<OEmbed url="https://www.reddit.com/r/Showerthoughts/comments/2safxv/comment/cno7zic/" />
+### SpeakerDeck
 
-<OEmbed url="https://www.slideshare.net/ClarkBoyd/chatgpt-and-the-future-of-work-clark-boyd" />
+https://speakerdeck.com/oracle4engineer/get-started-github-actions
 
-<OEmbed url="https://speakerdeck.com/oracle4engineer/get-started-github-actions" />
+@[speakerdeck](4f926da9cb4cd0001f00a1ff?slide=24)
 
-<OEmbed url="https://open.spotify.com/track/1poGez6IaTb1gtJxkXdlb8?si=d3beb2ef78b7470b" />
+### Docswell
+
+https://www.docswell.com/s/ku-suke/LK7J5V-hello-docswell#p13
+
+### JSFiddle
+
+https://jsfiddle.net/r4aijp/1e08bp7y/
+
+### CodeSandbox
+
+https://codesandbox.io/embed/guess-movie-erpn1?fontsize=14&hidenavigation=1
+
+### StackBlitz
+
+https://stackblitz.com/edit/angular-examples
+
+### Figma
+
+https://www.figma.com/file/nrPSsILSYjesyc5UHjYYa4/Embed-Kit-2.0-examples
+
+### blueprintUE
+
+https://blueprintue.com/render/xmdvzpam/
+
+### その他（oEmbed）
+
+https://open.spotify.com/track/1poGez6IaTb1gtJxkXdlb8?si=d3beb2ef78b7470b
+
+https://vimeo.com/76979871
+
+Reddit のようにスクリプトで描画するサービスは、埋め込まずにリンクカードにしています：
+
+https://www.reddit.com/r/Showerthoughts/comments/2safxv/comment/cno7zic/

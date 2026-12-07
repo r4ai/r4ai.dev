@@ -89,6 +89,6 @@
 /* line numbers */
 .shiki.has-line-numbers {
   & .line:where(:not(:last-child:empty)) {
-    @apply before:mr-4 before:inline-block before:w-4 before:text-right before:text-zinc-400 before:content-[attr(data-line)] before:dark:text-zinc-600;
+    @apply before:mr-4 before:inline-block before:w-(--line-number-width,--spacing(4)) before:text-right before:text-zinc-400 before:content-[attr(data-line)] before:dark:text-zinc-600;
   }
 }
