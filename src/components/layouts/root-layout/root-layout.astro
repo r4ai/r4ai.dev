@@ -14,6 +14,7 @@ import { SEO, type SEOProps } from "./seo"
 // Astro can't parse complex types
 // prettier-ignore
 export type Props = PartiallyPartial<SEOProps, "titleSuffix" | "favicon" | "locale" | "image"> & HTMLAttributes<"body"> & {
+  /** Mark `<main>` with `data-pagefind-body` so Pagefind indexes this page. Only articles should opt in. */
   pagefindBody?: boolean
 }
 
@@ -24,7 +25,7 @@ const {
   favicon = "/favicon-96.png",
   image = new URL("/open-graph.png", Astro.url),
   locale = "ja_JP",
-  pagefindBody = true,
+  pagefindBody = false,
   url,
   og,
   twitter,
