@@ -26,12 +26,14 @@ import {
   transformerTitle,
 } from "./src/lib/shiki-transformers"
 import rehypeLazyIframe from "./src/lib/unified-plugins/rehype-lazy-iframe"
+import remarkD2 from "./src/lib/unified-plugins/remark-d2"
 import remarkEmbeds from "./src/lib/unified-plugins/remark-embeds"
 import remarkInlineCode from "./src/lib/unified-plugins/remark-inline-code"
 import {
   createLinkCardTransformer,
   loadLinkMetadata,
 } from "./src/lib/unified-plugins/remark-link-card"
+import remarkMermaid from "./src/lib/unified-plugins/remark-mermaid"
 import pagefind from "./src/lib/vite-plugins/vite-plugin-pagefind/index.ts"
 import rawTransform from "./src/lib/vite-plugins/vite-plugin-raw-transform/index.ts"
 
@@ -74,6 +76,10 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [
+        // ```mermaid / ```d2 blocks become inline SVG at build time, before
+        // Shiki sees them. No client-side JS, no headless browser.
+        remarkMermaid,
+        remarkD2,
         remarkMath,
         remarkInlineCode,
         // Rich embeds (YouTube, X, GitHub, …) first; any other bare URL falls
