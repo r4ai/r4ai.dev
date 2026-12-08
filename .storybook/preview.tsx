@@ -1,5 +1,8 @@
 import "./preview.css"
 import "../src/styles/global.css"
+// The site loads these @font-face rules from the root layout (without blocking
+// rendering); stories need them too.
+import "../src/styles/fonts/udev-gothic.css"
 
 import { withThemeByDataAttribute } from "@storybook/addon-themes"
 import type { Component } from "solid-js"

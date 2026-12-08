@@ -8,7 +8,14 @@ import IconBluesky from "~icons/simple-icons/bluesky"
 import IconGithub from "~icons/simple-icons/github"
 import IconZenn from "~icons/simple-icons/zenn"
 
-import { Cube, LinkCard, RareCard } from "./_components"
+// The cube is imported directly (not through the lazy wrapper in the
+// `./_components` barrel) so it can be server-rendered: the SSR placeholder
+// reserves the cube's space (no layout shift) and three.js is only downloaded
+// once the cube scrolls into view. The other components skip the barrel too,
+// so the lazy wrapper stays out of this page.
+import { Cube } from "./_components/cube/cube"
+import { LinkCard } from "./_components/link-card"
+import { RareCard } from "./_components/rare-card"
 ---
 
 <RootLayout title="Home">
@@ -18,13 +25,16 @@ import { Cube, LinkCard, RareCard } from "./_components"
     <RareCard
       class="col-span-3 col-start-1 mx-auto w-full max-w-xs sm:col-span-4"
       clipPath="url(#r4ai-icon-blobs-clip-path)"
-      client:load
+      client:idle
     >
       <IconBlobsClipPath clipPathId="r4ai-icon-blobs-clip-path" />
       <Image
         src={IconBlobs}
         class="drop-shadow-lg"
         alt="r4ai"
+        width={320}
+        widths={[256, 384, 512, 640]}
+        sizes="(min-width: 640px) 320px, 70vw"
         loading="eager"
         fetchpriority="high"
       />
@@ -75,7 +85,7 @@ import { Cube, LinkCard, RareCard } from "./_components"
       </div>
     </div>
     <div class="col-span-4">
-      <Cube client:only="solid-js" />
+      <Cube client:visible />
     </div>
     <h2
       class="col-span-4 mt-16 mb-6 font-mono text-2xl font-semibold sm:col-span-8"

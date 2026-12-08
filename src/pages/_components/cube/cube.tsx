@@ -1,7 +1,9 @@
 import type { ComponentProps } from "@solidjs/web"
 import { type Component, omit, onSettled } from "solid-js"
 import * as THREE from "three"
-import { OrbitControls } from "three/examples/jsm/Addons.js"
+// Import OrbitControls directly: the `Addons.js` barrel drags the Draco / Basis
+// decoders (~1.5 MB of JS and WASM) into the build.
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
 
 import { cn } from "@/lib/utils"
 
@@ -63,18 +65,18 @@ export const Cube: Component<CubeProps> = (props) => {
   const rest = omit(props, "class")
   let ref: HTMLDivElement | undefined
 
-  // Set up scene
-  const { scene, cube } = setupScene()
-
-  // Set up camera
-  const camera = setupCamera()
-
-  // Set up renderer
-  const renderer = new THREE.WebGLRenderer({ alpha: true })
-
   onSettled(() => {
     const element = ref
     if (!element) return
+
+    // Set up scene
+    const { scene, cube } = setupScene()
+
+    // Set up camera
+    const camera = setupCamera()
+
+    // Set up renderer (client only: WebGL is unavailable during SSR)
+    const renderer = new THREE.WebGLRenderer({ alpha: true })
 
     // Set up controls
     const controls = new OrbitControls(camera, element)
@@ -93,6 +95,7 @@ export const Cube: Component<CubeProps> = (props) => {
     resizeObserver.observe(element)
 
     return () => {
+      renderer.setAnimationLoop(null)
       element.removeChild(renderer.domElement)
       renderer.dispose()
       resizeObserver.disconnect()

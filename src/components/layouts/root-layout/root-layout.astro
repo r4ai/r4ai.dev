@@ -4,10 +4,10 @@ import "@/styles/global.css"
 import type { HTMLAttributes } from "astro/types"
 
 import { Footer, Header } from "@/components/layouts"
-import { Toaster } from "@/components/ui/toaster"
 import initColorSchemeScript from "@/features/color-scheme/scripts/init-color-scheme?transform"
 import initViewTransitionScript from "@/features/view-transition/scripts/init-view-transition?transform"
 import { cn, getLanguageFromLocale, type PartiallyPartial } from "@/lib/utils"
+import udevGothicCssUrl from "@/styles/fonts/udev-gothic.css?url"
 
 import { SEO, type SEOProps } from "./seo"
 
@@ -85,6 +85,37 @@ const speculationRules = {
         }
       }
     </style>
+    <!--
+      Basic Latin and kana subsets of the monospace font are on almost every
+      page; fetch them right away instead of after the CSS has been applied.
+    -->
+    <link
+      rel="preload"
+      href="/fonts/UDEVGothic/subsets/udev-gothic-lg-regular.0.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/UDEVGothic/subsets/udev-gothic-lg-regular.4.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!--
+      The @font-face rules of the monospace font (~90 KB of unicode-range
+      data) are not needed to render the page: load them without blocking
+      rendering, as a separate, long-cached file. Fallback faces with matching
+      metrics live in the main stylesheet.
+    -->
+    <link
+      rel="stylesheet"
+      href={udevGothicCssUrl}
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript><link rel="stylesheet" href={udevGothicCssUrl} /></noscript>
     <SEO
       {title}
       {titleSuffix}
@@ -118,6 +149,5 @@ const speculationRules = {
       <slot />
     </main>
     <Footer />
-    <Toaster client:only="solid-js" />
   </body>
 </html>

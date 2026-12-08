@@ -13,6 +13,7 @@ export type PostCardProps = {
   slug?: string
   tags: string[]
   href: string
+  /** URL of the icon image */
   icon: string
   alt: string
   publishedAt?: Date
@@ -27,15 +28,18 @@ export const PostCard: Component<PostCardProps> = (props) => {
       data-view-transition-href={props.slug ? props.href : undefined}
       class="hover:bg-muted dark:hover:bg-muted/60 flex flex-row gap-4 rounded-xl border p-4 font-mono transition"
     >
-      <div class="">
-        <svg
+      <div class="shrink-0">
+        <img
+          src={props.icon}
+          alt=""
+          width={48}
+          height={48}
+          loading="lazy"
+          decoding="async"
           class="size-12"
           data-view-transition-name={
             props.slug ? postIconTransitionName(props.slug) : undefined
           }
-          viewBox="0 0 32 32"
-          // eslint-disable-next-line solid/no-innerhtml
-          innerHTML={props.icon}
         />
       </div>
       <div class="flex grow flex-col gap-1">
