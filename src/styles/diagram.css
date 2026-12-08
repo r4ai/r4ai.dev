@@ -2,16 +2,61 @@
 
 /*
   Diagrams rendered at build time by remark-mermaid / remark-d2.
-  Markup: <figure class="diagram mermaid|d2"><svg>…</svg><figcaption?/></figure>
+  <figure class="diagram mermaid|d2" style="--diagram-width: …px">
+    <div class="diagram-canvas" tabindex="0"><svg role="img" …></div>
+    <figcaption?>  <details class="diagram-source">…</details>
+  </figure>
 */
 figure.diagram {
-  @apply my-6 overflow-x-auto text-center;
+  /* Never shrink below this share of the intrinsic size: on narrow screens
+     the canvas scrolls instead of shrinking the labels until unreadable. */
+  --diagram-min-scale: 0.75;
 
-  & > svg {
-    @apply mx-auto inline-block h-auto max-w-full;
+  @apply my-6;
+
+  & > .diagram-canvas {
+    @apply overflow-x-auto rounded-md text-center;
+
+    &:focus-visible {
+      @apply ring-ring ring-2 ring-offset-2 outline-none;
+    }
+
+    & > svg {
+      @apply mx-auto inline-block h-auto max-w-full;
+      width: var(--diagram-width, auto);
+      min-width: calc(var(--diagram-width, 0px) * var(--diagram-min-scale));
+    }
   }
 
   & > figcaption {
-    @apply text-muted-foreground mt-2 text-sm;
+    @apply text-muted-foreground mt-2 text-center text-sm;
   }
+
+  & > .diagram-source {
+    @apply mt-2 text-sm;
+
+    & > summary {
+      @apply text-muted-foreground hover:text-foreground mx-auto w-fit cursor-pointer;
+    }
+
+    & > pre,
+    & > [data-code-block] {
+      @apply mt-2;
+    }
+  }
+}
+
+/* Mermaid labels are 11px already: keep them at full size. */
+figure.diagram.mermaid {
+  --diagram-min-scale: 1;
+}
+
+/*
+  beautiful-mermaid has no option for these two derived colors (12% / 25%
+  mixes); raise them to WCAG minimums: dividers in class / ER boxes 3:1
+  (non-text), and faint text ("+", ":", "(no attributes)") 4.5:1.
+*/
+figure.diagram.mermaid svg {
+  --_inner-stroke: var(--_node-stroke);
+  --_text-faint: var(--_text-muted);
 }

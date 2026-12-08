@@ -10,6 +10,7 @@ import {
   svgToHast,
 } from "../diagram/index.ts"
 import { scopeDarkTheme } from "./dark-mode.ts"
+import { darkPalette, lightPalette } from "./palette.ts"
 
 export type RemarkD2Options = {
   /** D2 theme for light mode. Default: 0 (Neutral default). */
@@ -102,6 +103,10 @@ const render = async (code: Code, options: Required<RemarkD2Options>) =>
       ...renderOptions,
       themeID: options.themeID,
       darkThemeID: options.darkThemeID,
+      // Recolor D2's themes with the site's zinc palette, so D2 and Mermaid
+      // diagrams look alike and match the rest of the site.
+      themeOverrides: lightPalette,
+      darkThemeOverrides: darkPalette,
       pad: meta.pad ?? options.pad,
       center: true,
       noXMLTag: true,
@@ -165,7 +170,10 @@ export const remarkD2: Plugin<[RemarkD2Options?], Root> = (options) => {
           const svg = svgToHast(await render(node, resolved))
           setIntrinsicSize(svg)
           prefixSvgIds(svg, `d2-${index}`)
-          replaceWithDiagram(parent, node, svg, "d2")
+          replaceWithDiagram(parent, node, svg, {
+            kind: "d2",
+            fallbackLabel: "D2 の図",
+          })
         } catch (error) {
           file.message(
             `Failed to render d2 diagram, keeping the code block: ${formatError(error)}`,

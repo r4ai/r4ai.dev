@@ -99,38 +99,91 @@ declare module "mdast" {
   }
 }
 
+export type DiagramOptions = {
+  /** Renderer name, added as a class: `<figure class="diagram {kind}">`. */
+  kind: string
+  /** Accessible name used when the code fence has no `title="…"`. */
+  fallbackLabel: string
+}
+
+const text = (value: string): ElementContent => ({ type: "text", value })
+
+const element = (
+  tagName: string,
+  properties: Element["properties"],
+  children: ElementContent[]
+): Element => ({ type: "element", tagName, properties, children })
+
+/** The SVG's intrinsic width in px, from its width attribute or viewBox. */
+const intrinsicWidth = (svg: Element): number | undefined => {
+  const width = Number.parseFloat(String(svg.properties.width ?? ""))
+  if (Number.isFinite(width) && width > 0) return width
+  const viewBoxWidth = Number.parseFloat(
+    String(svg.properties.viewBox ?? "").split(/[\s,]+/)[2] ?? ""
+  )
+  return Number.isFinite(viewBoxWidth) && viewBoxWidth > 0
+    ? viewBoxWidth
+    : undefined
+}
+
 /**
- * Replaces a fenced code block with `<figure class="diagram {kind}">`
- * holding the rendered SVG. The code block becomes a dedicated `diagram`
- * node, since mdast-util-to-hast always wraps `code` nodes in `<pre>`; its
- * hName / hChildren (instead of a raw `html` node) keep this working in
- * MDX, which does not accept raw HTML nodes.
+ * Replaces a fenced code block with an accessible figure:
+ *
+ * ```html
+ * <figure class="diagram {kind}" style="--diagram-width: …px">
+ *   <div class="diagram-canvas" tabindex="0"><svg role="img" aria-label="…"></div>
+ *   <figcaption>title</figcaption>              <!-- only with title="…" -->
+ *   <details class="diagram-source"><summary>…</summary><pre><code>source</code></pre></details>
+ * </figure>
+ * ```
+ *
+ * - The SVG is one image with a name (the title, or a fallback such as
+ *   "シーケンス図"); the diagram's source in `<details>` is its text
+ *   alternative.
+ * - The canvas scrolls horizontally instead of shrinking the text on
+ *   narrow screens, and is focusable so it can be scrolled by keyboard.
+ *
+ * The code block becomes a dedicated `diagram` node, since
+ * mdast-util-to-hast always wraps `code` nodes in `<pre>`; its hName /
+ * hChildren (instead of a raw `html` node) keep this working in MDX, which
+ * does not accept raw HTML nodes.
  */
 export const replaceWithDiagram = (
   parent: Parent,
   node: Code,
   svg: Element,
-  kind: string
+  { kind, fallbackLabel }: DiagramOptions
 ): void => {
-  const label = node.meta?.match(/(?:^|\s)title="([^"]*)"/)?.[1]
-  const children: ElementContent[] = [svg]
-  if (label) {
-    svg.properties.role = "img"
-    svg.properties.ariaLabel = label
-    children.push({
-      type: "element",
-      tagName: "figcaption",
-      properties: {},
-      children: [{ type: "text", value: label }],
-    })
-  }
+  const title = node.meta?.match(/(?:^|\s)title="([^"]*)"/)?.[1]
+  svg.properties.role = "img"
+  svg.properties.ariaLabel = title || fallbackLabel
+
+  const children: ElementContent[] = [
+    element("div", { className: ["diagram-canvas"], tabIndex: 0 }, [svg]),
+  ]
+  if (title) children.push(element("figcaption", {}, [text(title)]))
+  children.push(
+    element("details", { className: ["diagram-source"] }, [
+      element("summary", {}, [text("図のソースコード")]),
+      element("pre", {}, [
+        element("code", { className: [`language-${node.lang ?? kind}`] }, [
+          text(node.value),
+        ]),
+      ]),
+    ])
+  )
+
+  const width = intrinsicWidth(svg)
   const index = parent.children.indexOf(node)
   if (index === -1) throw new Error("code block is not a child of its parent")
   const diagram: Diagram = {
     type: "diagram",
     data: {
       hName: "figure",
-      hProperties: { className: ["diagram", kind] },
+      hProperties: {
+        className: ["diagram", kind],
+        ...(width ? { style: `--diagram-width: ${width}px` } : {}),
+      },
       hChildren: children,
     },
     position: node.position,

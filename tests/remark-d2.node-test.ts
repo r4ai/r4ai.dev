@@ -9,9 +9,14 @@ const render = (markdown: string) => markdownToHtml(markdown, remarkD2)
 
 test("renders a d2 block to an inline SVG figure", async () => {
   const { html, messages } = await render(diagram)
-  assert.match(html, /^<figure class="diagram d2"><svg /)
+  assert.match(
+    html,
+    /^<figure class="diagram d2" style="--diagram-width: \d+px"><div class="diagram-canvas" tabindex="0"><svg [^>]*role="img" aria-label="D2 の図"/
+  )
+  assert.ok(html.includes('<details class="diagram-source">'))
   assert.ok(html.includes("サーバー"))
-  assert.ok(!html.includes("<pre>"))
+  // the only <pre> left is the source inside <details>
+  assert.equal(html.match(/<pre>/g)?.length, 1)
   assert.deepEqual(messages, [])
 })
 
@@ -19,6 +24,21 @@ test("follows the site's dark mode instead of the OS preference", async () => {
   const { html } = await render(diagram)
   assert.ok(!html.includes("prefers-color-scheme"))
   assert.ok(html.includes('[data-color-scheme="dark"] .d2-'))
+})
+
+test("uses the site's zinc palette in both schemes", async () => {
+  const { html } = await render(diagram)
+  // light: zinc-950 text / zinc-600 strokes; dark: zinc-50 / zinc-400
+  assert.match(html, /\.d2-\d+ \.fill-N1\{fill:#09090b\}/i)
+  assert.match(html, /\.d2-\d+ \.stroke-B1\{stroke:#52525b\}/i)
+  assert.match(
+    html,
+    /\[data-color-scheme="dark"\] \.d2-\d+ \.fill-N1\{fill:#fafafa\}/i
+  )
+  assert.match(
+    html,
+    /\[data-color-scheme="dark"\] \.d2-\d+ \.stroke-B1\{stroke:#a1a1aa\}/i
+  )
 })
 
 test("drops the opaque background rect", async () => {
@@ -53,7 +73,8 @@ test("leaves other code blocks alone", async () => {
 test("gives the outer svg its intrinsic size", async () => {
   const { html } = await render(diagram)
   const outer =
-    /^<figure class="diagram d2"><svg ([^>]*)>/.exec(html)?.[1] ?? ""
+    /<div class="diagram-canvas" tabindex="0"><svg ([^>]*)>/.exec(html)?.[1] ??
+    ""
   const [, , w, h] = /viewBox="([^"]+)"/.exec(outer)?.[1]?.split(" ") ?? []
   assert.ok(outer.includes(`width="${w}"`))
   assert.ok(outer.includes(`height="${h}"`))

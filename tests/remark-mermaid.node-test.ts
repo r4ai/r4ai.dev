@@ -9,9 +9,13 @@ const render = (markdown: string) => markdownToHtml(markdown, remarkMermaid)
 
 test("renders a mermaid block to an inline SVG figure", async () => {
   const { html, messages } = await render(flowchart)
-  assert.match(html, /^<figure class="diagram mermaid"><svg /)
+  assert.match(
+    html,
+    /^<figure class="diagram mermaid" style="--diagram-width: [\d.]+px"><div class="diagram-canvas" tabindex="0"><svg /
+  )
   assert.ok(html.includes("開始"))
-  assert.ok(!html.includes("<pre>"))
+  // the only <pre> left is the source inside <details>
+  assert.equal(html.match(/<pre>/g)?.length, 1)
   assert.deepEqual(messages, [])
 })
 
@@ -49,6 +53,33 @@ test("keeps unsupported diagrams as code blocks with a warning", async () => {
   assert.ok(html.includes('<code class="language-mermaid">'))
   assert.equal(messages.length, 1)
   assert.ok(messages[0]?.includes("Failed to render mermaid diagram"))
+})
+
+test("names every diagram, falling back to its type", async () => {
+  const sequence = await render("```mermaid\nsequenceDiagram\n  A->>B: hi\n```")
+  assert.ok(sequence.html.includes('role="img" aria-label="シーケンス図"'))
+  const flow = await render(flowchart)
+  assert.ok(flow.html.includes('role="img" aria-label="フローチャート"'))
+  assert.ok(!flow.html.includes("<figcaption>"))
+})
+
+test("keeps the source as a text alternative", async () => {
+  const { html } = await render(flowchart)
+  assert.ok(
+    html.includes(
+      '<details class="diagram-source"><summary>図のソースコード</summary><pre><code class="language-mermaid">graph TD\n  A[開始] --> B{判定}</code></pre></details>'
+    )
+  )
+})
+
+test("uses WCAG-compliant secondary text and border colors", async () => {
+  const { html } = await render(flowchart)
+  assert.ok(
+    html.includes("--muted:color-mix(in srgb, hsl(var(--foreground)) 65%")
+  )
+  assert.ok(
+    html.includes("--border:color-mix(in srgb, hsl(var(--foreground)) 50%")
+  )
 })
 
 test("leaves other code blocks alone", async () => {

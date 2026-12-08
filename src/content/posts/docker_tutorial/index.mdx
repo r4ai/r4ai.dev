@@ -20,7 +20,12 @@ import { Image } from "@/components/mdx-components"
 
 ## 主要概念
 
-<Image src={concept} alt="Dockerで登場する主要概念" title="主要概念" class="max-w-(--breakpoint-sm)" />
+<Image
+  src={concept}
+  alt="Dockerで登場する主要概念"
+  title="主要概念"
+  class="max-w-(--breakpoint-sm)"
+/>
 
 - **Container**：
 
@@ -275,6 +280,7 @@ https://zenn.dev/suzuki_hoge/books/2022-03-docker-practice-8ae36c33424b59/viewer
            --volume $(pwd)/src:/src \
            my-container:app
   ```
+
 - `--mount`によるバインドマウント
 
   ```sh
