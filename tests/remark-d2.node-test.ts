@@ -58,3 +58,16 @@ test("gives the outer svg its intrinsic size", async () => {
   assert.ok(outer.includes(`width="${w}"`))
   assert.ok(outer.includes(`height="${h}"`))
 })
+
+test("ignores option-like words inside a quoted title", async () => {
+  const quoted = await render(
+    '```d2 title="A sketch with layout=elk pad=200"\na -> b\n```'
+  )
+  const plain = await render("```d2\na -> b\n```")
+  const sketch = await render("```d2 sketch\na -> b\n```")
+  assert.ok(quoted.html.includes("<figcaption>"))
+  assert.ok(sketch.html.includes("streaks"))
+  assert.ok(!quoted.html.includes("streaks"))
+  const viewBox = (html: string) => /viewBox="([^"]+)"/.exec(html)?.[1]
+  assert.equal(viewBox(quoted.html), viewBox(plain.html))
+})

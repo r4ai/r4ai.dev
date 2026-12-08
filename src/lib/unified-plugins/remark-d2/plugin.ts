@@ -72,10 +72,16 @@ const metaHandlers: Record<
   },
 }
 
-/** Reads `sketch`, `layout=elk|dagre` and `pad=N` from the code fence meta. */
+/**
+ * Reads `sketch`, `layout=elk|dagre` and `pad=N` from the code fence meta,
+ * ignoring anything inside quoted values like `title="…"`.
+ */
 const parseMeta = (meta: string | null | undefined): CompileOptions => {
   const options: CompileOptions = {}
-  for (const token of meta?.split(/\s+/) ?? []) {
+  // Drop quoted values such as title="A sketch" first, so words inside a
+  // caption are never read as rendering options.
+  const tokens = meta?.replace(/\w+="[^"]*"/g, " ").split(/\s+/) ?? []
+  for (const token of tokens) {
     const [key = "", value] = token.split("=", 2)
     metaHandlers[key]?.(options, value)
   }

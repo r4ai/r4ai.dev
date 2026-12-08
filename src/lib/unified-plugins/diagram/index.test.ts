@@ -43,6 +43,16 @@ describe("prefixSvgIds", () => {
     expect(html).toContain("url(#d-0-m)")
   })
 
+  it("does not rewrite ids mentioned in visible text", () => {
+    const svg = svgToHast(
+      '<svg><style>#arrow{}</style><marker id="arrow"/><text>See #arrow</text></svg>'
+    )
+    prefixSvgIds(svg, "p")
+    const html = toHtml(svg)
+    expect(html).toContain("<style>#p-arrow{}</style>")
+    expect(html).toContain("<text>See #arrow</text>")
+  })
+
   it("leaves unrelated hashes alone", () => {
     const svg = svgToHast('<svg><rect id="a" fill="#fff"/></svg>')
     prefixSvgIds(svg, "p")

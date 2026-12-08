@@ -71,9 +71,12 @@ export const prefixSvgIds = (svg: Element, prefix: string): void => {
   const rewrite = (value: string) =>
     value.replace(pattern, (_, id: string) => `#${rename(id)}`)
 
-  visit(svg, (node) => {
+  visit(svg, (node, _index, parent) => {
     if (node.type === "text" || node.type === "raw") {
-      node.value = rewrite(node.value)
+      // Only CSS can reference ids; visible labels such as "see #arrow"
+      // must stay exactly as the author wrote them.
+      if (parent?.type === "element" && parent.tagName === "style")
+        node.value = rewrite(node.value)
     } else if (node.type === "element") {
       rewriteProperties(node, ids, rename, rewrite)
     }

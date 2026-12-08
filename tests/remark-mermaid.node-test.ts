@@ -21,10 +21,10 @@ test("themes the diagram with the site's CSS variables", async () => {
   assert.ok(html.includes("--fg:hsl(var(--foreground))"))
 })
 
-test("does not load fonts from Google Fonts", async () => {
+test("does not load any external resource such as web fonts", async () => {
   const { html } = await render(flowchart)
-  assert.ok(!html.includes("@import"))
-  assert.ok(!html.includes("fonts.googleapis.com"))
+  assert.doesNotMatch(html, /@import\b/)
+  assert.doesNotMatch(html, /url\(\s*['"]?https?:/)
 })
 
 test("gives every diagram on a page its own ids", async () => {
