@@ -1,0 +1,109 @@
+---
+title: 図の描画テスト（Mermaid / D2）
+tags:
+  - Astro
+icon: triangular-ruler
+genre: article
+draft: true
+publishedAt: 2026-12-08
+---
+
+Mermaid と D2 のコードブロックは、ビルド時にインライン SVG へ変換されます。クライアント側の JavaScript は不要です。
+
+## Mermaid
+
+### フローチャート
+
+```mermaid title="ビルドの流れ"
+graph LR
+  A[Markdown] --> B{言語は?}
+  B -->|mermaid| C[beautiful-mermaid]
+  B -->|d2| D[D2.js / WASM]
+  B -->|その他| E[Shiki]
+  C --> F[インライン SVG]
+  D --> F
+```
+
+### シーケンス図
+
+```mermaid
+sequenceDiagram
+  participant B as ブラウザ
+  participant C as CDN
+  B->>C: GET /posts/diagrams
+  C-->>B: HTML（SVG 込み）
+```
+
+### クラス図
+
+```mermaid
+classDiagram
+  class Animal {
+    +String name
+    +speak() void
+  }
+  class Dog
+  Animal <|-- Dog
+```
+
+### ER 図
+
+```mermaid
+erDiagram
+  POST ||--o{ TAG : has
+  POST {
+    string slug
+    date publishedAt
+  }
+```
+
+### 状態遷移図
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Published: publish
+  Published --> [*]
+```
+
+### 非対応の図（コードブロックのまま表示）
+
+```mermaid
+pie title Pets
+  "Dogs": 386
+  "Cats": 85
+```
+
+## D2
+
+### 基本
+
+```d2 title="アーキテクチャ"
+direction: right
+author: 執筆者 {shape: person}
+repo: GitHub
+ci: GitHub Actions
+cdn: Cloudflare Pages {shape: cloud}
+
+author -> repo: push
+repo -> ci: trigger
+ci -> cdn: deploy
+```
+
+### スケッチ
+
+```d2 sketch
+client -> server: request
+server -> db: query
+db -> server: rows
+server -> client: response
+```
+
+### ELK レイアウト
+
+```d2 layout=elk
+a -> b
+a -> c
+b -> d
+c -> d
+```

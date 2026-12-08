@@ -1,0 +1,17 @@
+@reference "./global.css";
+
+/*
+  Diagrams rendered at build time by remark-mermaid / remark-d2.
+  Markup: <figure class="diagram mermaid|d2"><svg>…</svg><figcaption?/></figure>
+*/
+figure.diagram {
+  @apply my-6 overflow-x-auto text-center;
+
+  & > svg {
+    @apply mx-auto inline-block h-auto max-w-full;
+  }
+
+  & > figcaption {
+    @apply text-muted-foreground mt-2 text-sm;
+  }
+}
