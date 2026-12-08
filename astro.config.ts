@@ -25,6 +25,7 @@ import {
   transformerMetaDiff,
   transformerTitle,
 } from "./src/lib/shiki-transformers"
+import rehypeLazyIframe from "./src/lib/unified-plugins/rehype-lazy-iframe"
 import remarkEmbeds from "./src/lib/unified-plugins/remark-embeds"
 import remarkInlineCode from "./src/lib/unified-plugins/remark-inline-code"
 import {
@@ -39,6 +40,16 @@ export default defineConfig({
   site: "https://r4ai.dev",
   prefetch: true,
   compressHTML: true,
+  build: {
+    // Inline all CSS into the HTML: it is small once compressed, and removing
+    // render-blocking stylesheet requests speeds up FCP / LCP.
+    inlineStylesheets: "always",
+  },
+  image: {
+    // Generate `srcset` / `sizes` for every <Image /> so browsers download a
+    // variant that matches the rendered size instead of the original.
+    layout: "constrained",
+  },
   integrations: [mdx(), solid()],
   redirects: {
     "/posts/raw/[...slug]": "/posts/[...slug].mdx",
@@ -115,7 +126,7 @@ export default defineConfig({
           } satisfies RemarkCalloutOptions,
         ],
       ],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeLazyIframe],
       remarkRehype: {
         footnoteLabel: "脚注",
         footnoteLabelTagName: "h2",

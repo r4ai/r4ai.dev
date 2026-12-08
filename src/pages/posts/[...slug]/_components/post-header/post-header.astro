@@ -65,7 +65,7 @@ const iconHtml = await getIconHtml(fluentEmojiIcons, icon)
       {updatedAt && (
         <>
           <span>・</span>
-          <UpdatedAt {updatedAt} client:load />
+          <UpdatedAt {updatedAt} client:idle />
         </>
       )}
     </div>

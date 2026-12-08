@@ -1,17 +1,14 @@
 ---
 import { format } from "@formkit/tempo"
-import { icons } from "@iconify-json/fluent-emoji"
 import { type CollectionEntry, getCollection } from "astro:content"
 
 import { RootLayout } from "@/components/layouts"
+import { postIconUrl, resolvePostIcon } from "@/lib/utils/post-icon"
 
 import { PostCard, PostList } from "./_components"
 
-const DEFAULT_ICON = "memo"
-
 type PostCategory = "tech" | "hobby"
 
-const getIcon = (icon: string) => icons.icons[icon]
 const byPublishedAtDesc = (
   a: { props: { entry: { data: { publishedAt: Date } } } },
   b: { props: { entry: { data: { publishedAt: Date } } } }
@@ -33,8 +30,8 @@ const posts = await Promise.all(
         data: {
           ...entry.data,
           category: getPostCategory(entry),
-          icon: entry.data.icon ?? DEFAULT_ICON,
-          svg: getIcon(entry.data.icon)?.body ?? getIcon(DEFAULT_ICON)!.body, // `DEFAULT_ICON` icon exsits in fluent-emoji
+          icon: resolvePostIcon(entry.data.icon),
+          iconUrl: postIconUrl(entry.data.icon),
         },
       },
     },
@@ -45,7 +42,7 @@ const selectedPosts = posts.sort(byPublishedAtDesc).map((post) => ({
   title: post.props.entry.data.title,
   slug: post.params.slug,
   tags: post.props.entry.data.tags ?? [],
-  icon: post.props.entry.data.svg,
+  icon: post.props.entry.data.iconUrl,
   href: `/posts/${post.params.slug}`,
   alt: post.props.entry.data.icon,
   publishedAtText: format(post.props.entry.data.publishedAt, "long"),
