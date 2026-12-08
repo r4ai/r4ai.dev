@@ -44,8 +44,8 @@
     "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono:
     "UDEV Gothic LG", "UDEV Gothic LG Fallback Consolas",
-    "UDEV Gothic LG Fallback", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", "Courier New", monospace;
+    "UDEV Gothic LG Fallback", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
   --font-times: "Times New Roman", Times, serif;
 }
 

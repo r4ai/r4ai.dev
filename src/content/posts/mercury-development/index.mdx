@@ -74,12 +74,7 @@ import arch from "./assets/arch.svg"
 
 Mercury では、次のようにMDXをJSXに変換し、JSXをReactでレンダリングすることでスライドを作成します。
 
-<Image
-  src={arch}
-  alt="Mercury のアーキテクチャ"
-  title="Mercury のアーキテクチャ"
-  class="dark:bg-background max-w-(--breakpoint-sm) bg-zinc-950 p-4"
-/>
+<Image src={arch} alt="Mercury のアーキテクチャ" title="Mercury のアーキテクチャ" class="max-w-(--breakpoint-sm) bg-zinc-950 p-4 dark:bg-background" />
 
 そしてこの処理は、次のパッケージ群によって行われます。
 
@@ -134,7 +129,7 @@ a^2 + b^2 = c^2
 $$
 
 ```ts
-console.log("Hello, World!")
+console.log("Hello, World!");
 ```
 ````
 
@@ -218,9 +213,9 @@ const Heading1 = (
   props: React.DetailedHTMLProps<
     React.HTMLAttributes<HTMLHeadingElement>,
     HTMLHeadingElement
-  >
+  >,
 ) => {
-  return <h1 className="text-4xl font-bold text-red-600 underline" {...props} />
+  return <h1 className="text-4xl font-bold underline text-red-600" {...props} />
 }
 
 // biome-ignore lint/style/noNonNullAssertion: #root is always present in the DOM
@@ -229,7 +224,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <PresentationsProvider>
       <Presentation components={{ h1: Heading1 }} />
     </PresentationsProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 )
 ```
 
@@ -355,8 +350,8 @@ export const Slide: FC<SlideProps> = ({ index, route = true, children }) => {
         className={cn(
           "my-auto aspect-[16/9] w-[960px] space-y-4 border p-8",
           route &&
-            "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 scale-[var(--slide-scale)]",
-          "print:top-0 print:left-0 print:h-[14.29cm] print:w-[25.4cm] print:translate-x-0 print:translate-y-0 print:scale-100"
+            "-translate-x-1/2 -translate-y-1/2 absolute top-1/2 left-1/2 scale-[var(--slide-scale)]",
+          "print:top-0 print:left-0 print:h-[14.29cm] print:w-[25.4cm] print:translate-x-0 print:translate-y-0 print:scale-100",
         )}
       >
         {children}
@@ -396,7 +391,7 @@ import ridaisai2024 from "./assets/ridaisai-2024.pdf?url"
 
 例として、[MDXファイル](https://github.com/r4ai/mercury/blob/main/examples/ridaisai-2024/src/presentation.mdx?plain=1) とそれに対応するスライドのPDFを以下に示します。
 
-`````mdx
+``````mdx
 {/* URL: https://github.com/r4ai/mercury/blob/main/examples/ridaisai-2024/src/presentation.mdx?plain=1 */}
 
 import { Button } from "@r4ai/mercury-ui"
@@ -485,7 +480,6 @@ import ArrowBigRightIcon from "~icons/lucide/arrow-big-right"
     |f(x) - f(a)| < \epsilon
     $
     ````
-
   </div>
   <div className="flex flex-col gap-0 justify-center items-center font-bold">
     生成
@@ -509,26 +503,29 @@ import ArrowBigRightIcon from "~icons/lucide/arrow-big-right"
     <span class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-md p-1 animate-pulse">TailwindCSS</span>
   </div>
 
-<div class="flex flex-row items-center gap-4">
-  <div>You can use React components:</div>
-  <FireworkButton>Click me</FireworkButton>
-  <FireworkButton variant="secondary">Click me</FireworkButton>
-  <FireworkButton variant="outline">Click me</FireworkButton>
-  <FireworkButton variant="ghost">Click me</FireworkButton>
-  <FireworkButton variant="link">Click me</FireworkButton>
-</div>
+  <div class="flex flex-row gap-4 items-center">
+    <div>
+      You can use React components:
+    </div>
+    <FireworkButton>Click me</FireworkButton>
+    <FireworkButton variant="secondary">Click me</FireworkButton>
+    <FireworkButton variant="outline">Click me</FireworkButton>
+    <FireworkButton variant="ghost">Click me</FireworkButton>
+    <FireworkButton variant="link">Click me</FireworkButton>
+  </div>
 
-```tsx title=presentation.mdx
-<div class="flex flex-row items-center gap-4">
-  <div>You can use React components:</div>
-  <FireworkButton>Click me</FireworkButton>
-  <FireworkButton variant="secondary">Click me</FireworkButton>
-  <FireworkButton variant="outline">Click me</FireworkButton>
-  <FireworkButton variant="ghost">Click me</FireworkButton>
-  <FireworkButton variant="link">Click me</FireworkButton>
-</div>
-```
-
+  ```tsx title=presentation.mdx
+  <div class="flex flex-row gap-4 items-center">
+    <div>
+      You can use React components:
+    </div>
+    <FireworkButton>Click me</FireworkButton>
+    <FireworkButton variant="secondary">Click me</FireworkButton>
+    <FireworkButton variant="outline">Click me</FireworkButton>
+    <FireworkButton variant="ghost">Click me</FireworkButton>
+    <FireworkButton variant="link">Click me</FireworkButton>
+  </div>
+  ```
 </div>
 
 ---
@@ -556,10 +553,7 @@ import mercuryRepoLink from "./assets/mercury-repo.png"
 
 ---
 
-<Center
-  title="@r4ai/remark-callout"
-  description="MarkdownにCallout機能を追加するプラグイン"
-/>
+<Center title="@r4ai/remark-callout" description="MarkdownにCallout機能を追加するプラグイン" />
 
 ---
 
@@ -577,7 +571,6 @@ import mercuryRepoLink from "./assets/mercury-repo.png"
     > [!warning] you can write title here
     > This is a warning
     ````
-
   </div>
   <div className="flex flex-col gap-0 justify-center items-center font-bold">
     生成
@@ -603,10 +596,7 @@ import remarkCalloutRepoLink from "./assets/remark-callout-repo.png"
 
 ---
 
-<Center
-  title="alg.tus-ricora.com"
-  description="RICORA Programming Teamのウェブサイト"
-/>
+<Center title="alg.tus-ricora.com" description="RICORA Programming Teamのウェブサイト" />
 
 ---
 
@@ -645,14 +635,9 @@ import blogLink from "./assets/blog-link.png"
 ---
 
 <Center title="ご清聴ありがとうございました" />
-`````
+``````
 
-<object
-  data={ridaisai2024}
-  type="application/pdf"
-  width="100%"
-  class="mx-auto aspect-3/2 max-w-(--breakpoint-lg) rounded-lg"
-/>
+<object data={ridaisai2024} type="application/pdf" width="100%" class="max-w-(--breakpoint-lg) mx-auto rounded-lg aspect-3/2" />
 
 ## おわりに
 
