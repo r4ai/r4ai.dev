@@ -79,7 +79,7 @@ jobs:
             --project-name=r4ai-dev
             --branch=${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
             --commit-hash=${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-          wranglerVersion: "4.170.0"
+          wranglerVersion: "4.177.0"
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
   # Kept separate from `deploy` so the job holding the Cloudflare credentials
